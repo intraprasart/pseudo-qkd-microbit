@@ -52,6 +52,13 @@ Cmd-click (macOS) the `http://127.0.0.1:8000` link in the Terminal.
 > right-click the file → **Open** → **Open** (once). The first BLE run also asks
 > for **Bluetooth permission** — allow it.
 
+### Windows 7 (or no Bluetooth)? Use the USB serial edition
+
+Bluetooth (`bleak`) needs Windows 10+. For **Windows 7**, or any machine where
+you'd rather connect the boards by **USB cable**, use the separate self-contained
+build in [`windows7/`](windows7/) — stdlib + `pyserial` only, serial firmware,
+double-click `Start_Server_Win7.bat`. See [`windows7/README.md`](windows7/README.md).
+
 ## Quick start (no hardware needed)
 
 ```bash

@@ -6,6 +6,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["run.py", "--port", "8000"],
       "port": 8000
+    },
+    {
+      "name": "pqk-win7",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["windows7/server_win7.py"],
+      "port": 8000
     }
   ]
 }

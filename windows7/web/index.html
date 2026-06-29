@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pseudo-QKD Demonstrator (Windows 7 / USB)</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⟂</span>
+      <div>
+        <h1>Pseudo-QKD Demonstrator</h1>
+        <p class="subtitle">micro:bit · USB serial edition (Windows 7+)</p>
+      </div>
+    </div>
+    <div class="link-status">
+      <span class="badge" id="modeBadge">mode: …</span>
+      <span class="node" id="nodeAlice"><span class="dot"></span> Alice</span>
+      <span class="wire" id="wireAlice">┄</span>
+      <span class="node server"><span class="dot on"></span> Server</span>
+      <span class="wire" id="wireBob">┄</span>
+      <span class="node" id="nodeBob"><span class="dot"></span> Bob</span>
+    </div>
+  </header>
+
+  <p class="statusline" id="statusLine">Starting…</p>
+
+  <main class="grid">
+    <section class="card controls">
+      <h2>Control</h2>
+      <button id="btnConnect" class="primary">Connect micro:bits (USB)</button>
+
+      <div class="field">
+        <label for="rounds">Rounds <span class="hint">(raw pulses)</span></label>
+        <input type="number" id="rounds" value="16" min="1" max="256" />
+      </div>
+      <div class="field">
+        <label for="noise">Channel noise <span id="noiseVal">2%</span></label>
+        <input type="range" id="noise" min="0" max="30" value="2" />
+      </div>
+      <div class="field toggle">
+        <label for="eve">Eve (eavesdropper)</label>
+        <input type="checkbox" id="eve" />
+      </div>
+      <div class="field">
+        <label for="mode">Pacing</label>
+        <select id="mode">
+          <option value="auto">Auto (timed)</option>
+          <option value="step">Step (manual)</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnStart" class="primary" disabled>Start</button>
+        <button id="btnStep" disabled>Next ▸</button>
+        <button id="btnStop" class="danger" disabled>Stop</button>
+      </div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <p class="progress-label" id="progressLabel">No session yet</p>
+    </section>
+
+    <section class="card summary">
+      <h2>Session Summary</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="num" id="sRaw">–</span><span class="lbl">Raw pulses</span></div>
+        <div class="stat keep"><span class="num" id="sKept">–</span><span class="lbl">Kept bits</span></div>
+        <div class="stat discard"><span class="num" id="sDiscard">–</span><span class="lbl">Discarded</span></div>
+        <div class="stat"><span class="num" id="sKey">–</span><span class="lbl">Key length</span></div>
+      </div>
+      <div class="qber-block">
+        <div class="qber-head"><span>QBER</span><span id="qberVal">–</span></div>
+        <div class="qber-track"><div class="qber-fill" id="qberFill"></div></div>
+        <div id="eveVerdict" class="verdict">Awaiting session…</div>
+      </div>
+    </section>
+
+    <section class="card hybrid">
+      <h2>PQC Hybrid Key</h2>
+      <p class="muted small">final_key = KDF( pseudo_qkd_key ‖ pqc_secret ‖ session_id ‖ QBER )</p>
+      <dl class="keys">
+        <dt>pseudo_qkd_key</dt><dd id="kQkd" class="mono">–</dd>
+        <dt>pqc_shared_secret</dt><dd id="kPqc" class="mono">–</dd>
+        <dt>final_hybrid_key</dt><dd id="kFinal" class="mono strong">–</dd>
+      </dl>
+      <div class="cipher">
+        <span class="muted small">demo:</span>
+        <span id="kPlain" class="mono">–</span> →
+        <span id="kCipher" class="mono">–</span>
+      </div>
+    </section>
+
+    <section class="card timeline">
+      <h2>Protocol Timeline</h2>
+      <p class="muted small">The server only relays bases. Alice and Bob each
+        compare bases <em>on their own board</em> and decide KEEP / DROP.</p>
+      <div class="table-wrap">
+        <table id="timeline">
+          <thead>
+            <tr>
+              <th>#</th><th>A·bit</th><th>A·basis</th><th>B·basis</th>
+              <th>B·bit</th><th>A says</th><th>B says</th><th>result</th>
+            </tr>
+          </thead>
+          <tbody id="timelineBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card log">
+      <h2>Serial Link Log</h2>
+      <div class="logbox" id="logbox"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
