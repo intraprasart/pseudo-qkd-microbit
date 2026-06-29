@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<title>คู่มือสร้างโปรเจกต์ Pseudo-QKD ด้วย micro:bit</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Sarabun", "TH Sarabun New", "Noto Sans Thai", sans-serif;
+    color: #1f2733; font-size: 15px; line-height: 1.65; margin: 0;
+  }
+  h1, h2, h3 { font-weight: 600; line-height: 1.3; color: #14233b; }
+  h2 { font-size: 21px; margin: 0 0 6px; border-bottom: 2px solid #6c4cf1; padding-bottom: 4px; }
+  h3 { font-size: 17px; margin: 16px 0 4px; color: #2b3a55; }
+  p { margin: 6px 0; }
+  code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; }
+  code { background: #eef1f6; padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+  pre {
+    background: #0f1626; color: #e6ebf5; padding: 12px 14px; border-radius: 8px;
+    font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap;
+  }
+  .muted { color: #6b7689; }
+  ul, ol { margin: 6px 0 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13.5px; }
+  th, td { border: 1px solid #cfd6e2; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef0f8; font-weight: 600; }
+
+  /* page structure */
+  .page { page-break-after: always; }
+  .nobreak { break-inside: avoid; }
+  section { page-break-before: always; }
+  section:first-of-type { page-break-before: avoid; }
+
+  /* cover */
+  .cover { height: 257mm; display: flex; flex-direction: column; justify-content: center;
+           text-align: center; page-break-after: always; }
+  .cover .kicker { color: #6c4cf1; letter-spacing: 2px; font-weight: 600; font-size: 14px; }
+  .cover h1 { font-size: 40px; margin: 10px 0; color: #14233b; }
+  .cover .sub { font-size: 20px; color: #2b3a55; }
+  .cover .pill { display: inline-block; margin-top: 22px; background: #6c4cf1; color: #fff;
+                 padding: 8px 18px; border-radius: 999px; font-size: 15px; }
+  .cover .meta { margin-top: 28px; color: #6b7689; font-size: 14px; }
+  .cover .logo { font-size: 64px; }
+
+  /* callouts */
+  .box { border-radius: 10px; padding: 10px 14px; margin: 10px 0; border: 1px solid; }
+  .tip { background: #eafaf1; border-color: #9bd9b4; }
+  .warn { background: #fdf0e6; border-color: #f0b783; }
+  .info { background: #eaf1fd; border-color: #a8c4ee; }
+  .box b { display: block; margin-bottom: 2px; }
+
+  /* TOC */
+  .toc li { margin: 5px 0; }
+  .toc .n { display: inline-block; width: 26px; color: #6c4cf1; font-weight: 600; }
+
+  /* figure */
+  figure { margin: 12px 0; text-align: center; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; }
+  figcaption { font-size: 13px; color: #6b7689; margin-top: 6px; }
+
+  /* pseudo MakeCode blocks */
+  .blocks { margin: 8px 0; }
+  .sblock { color: #fff; padding: 6px 12px; border-radius: 7px; margin: 5px 0;
+            font-weight: 500; font-size: 13.5px; box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  .hat { border-top-left-radius: 16px; }
+  .cblock { margin: 5px 0; }
+  .cblock .head { color: #fff; padding: 6px 12px; border-radius: 7px 7px 0 0; font-weight: 500; font-size: 13.5px; }
+  .cblock .body { border-left: 7px solid; border-bottom: 7px solid; border-radius: 0 0 7px 9px;
+                  padding: 6px 8px 6px 10px; background: #f4f6fb; margin-left: 2px; }
+  .cat-basic { background: #2b7fe0; } .cat-basic.body, .cblock.basic .body { border-color: #2b7fe0; }
+  .tag { font-size: 11px; opacity: .8; font-weight: 400; }
+
+  .step-num { display:inline-block; background:#6c4cf1; color:#fff; width:24px; height:24px;
+              border-radius:50%; text-align:center; line-height:24px; font-weight:600; margin-right:6px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <div class="logo">🔐</div>
+  <div class="kicker">คู่มือสำหรับมือใหม่</div>
+  <h1>สร้างโปรเจกต์ Pseudo-QKD<br/>ด้วย micro:bit</h1>
+  <div class="sub">เขียนโปรแกรมแบบ “บล็อก” บน MakeCode<br/>ทำตามทีละขั้นจน Compile ผ่านและใช้งานได้จริง</div>
+  <div class="pill">Alice &amp; Bob · เชื่อมต่อผ่าน Bluetooth · แสดงผลบนเบราว์เซอร์</div>
+  <div class="meta">โครงการ PQC Hybrid Pseudo-QKD Educational Demonstrator<br/>WWA QI-Team Research · Wattana Wittaya Academy</div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div class="page">
+  <h2>สารบัญ</h2>
+  <ul class="toc" style="list-style:none; padding-left:0;">
+    <li><span class="n">1</span> โปรเจกต์นี้คืออะไร (ภาพรวมแบบเข้าใจง่าย)</li>
+    <li><span class="n">2</span> การทำงาน 1 รอบ ทำงานอย่างไร</li>
+    <li><span class="n">3</span> สิ่งที่ต้องเตรียม</li>
+    <li><span class="n">4</span> เปิด MakeCode + เพิ่ม Bluetooth + ตั้งค่าสำคัญ</li>
+    <li><span class="n">5</span> วิธีที่ง่ายและชัวร์ที่สุด: วางโค้ดแล้วสลับเป็นบล็อก</li>
+    <li><span class="n">6</span> เข้าใจโปรแกรม Alice ทีละบล็อก</li>
+    <li><span class="n">7</span> เข้าใจโปรแกรม Bob ทีละบล็อก</li>
+    <li><span class="n">8</span> ดาวน์โหลด (Compile) และแฟลชลงบอร์ด</li>
+    <li><span class="n">9</span> เชื่อมต่อ Server และทดสอบ</li>
+    <li><span class="n">10</span> ภาคผนวก: ตารางคำสั่ง · LED · ตัวแปร · แก้ปัญหา · เช็คลิสต์</li>
+  </ul>
+
+  <div class="box info">
+    <b>อ่านคู่มือนี้อย่างไร</b>
+    บทที่ 1–2 ช่วยให้ “เข้าใจภาพรวม” ก่อน · บทที่ 4 คือ “ขั้นตอนที่ห้ามข้าม” (ถ้าข้าม จะต่อ Server ไม่ได้) ·
+    บทที่ 5 คือทางลัดที่ทำให้ Compile ผ่านแน่นอน · บทที่ 6–7 อธิบายทุกบล็อกเพื่อให้เข้าใจว่าโค้ดทำอะไร
+  </div>
+</div>
+
+<!-- ===================== 1. OVERVIEW ===================== -->
+<section>
+  <h2>1. โปรเจกต์นี้คืออะไร</h2>
+  <p>เราจะสร้าง “เครื่องสาธิตการสร้างกุญแจแบบปลอดภัย” (แรงบันดาลใจจาก Quantum Key Distribution หรือ QKD)
+  โดยใช้บอร์ด micro:bit สองตัว ตัวหนึ่งเป็น <b>Alice</b> (ผู้ส่ง) อีกตัวเป็น <b>Bob</b> (ผู้รับ)
+  ทั้งสองคุยกับ <b>Server</b> (โปรแกรมบนคอมพิวเตอร์) ผ่าน <b>Bluetooth</b> และผลทั้งหมดจะแสดงบน
+  <b>เบราว์เซอร์</b> ให้ผู้ชมเห็นทุกขั้นตอน</p>
+
+  <div class="box tip">
+    <b>เปรียบเทียบง่าย ๆ</b>
+    Alice สุ่ม “เลข” (บิต 0/1) และ “วิธีเข้ารหัส” (ฐาน R หรือ X) · Bob สุ่ม “วิธีอ่าน” (ฐาน) ของตัวเอง ·
+    ถ้าทั้งคู่ใช้ฐานเดียวกัน ค่าที่ได้จะตรงกัน → <b>เก็บไว้ (KEEP)</b> · ถ้าใช้ฐานต่างกัน → <b>ทิ้ง (DROP)</b> ·
+    เอาเฉพาะบิตที่เก็บไว้มาต่อกันเป็น “กุญแจ”
+  </div>
+
+  <figure class="nobreak">
+    <svg viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg" font-family="Sarabun, sans-serif">
+      <defs><marker id="aA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="20" y="40" width="180" height="70" rx="12" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.5"/>
+      <text x="110" y="68" text-anchor="middle" font-size="16" fill="#13502a" font-weight="600">micro:bit · Alice</text>
+      <text x="110" y="90" text-anchor="middle" font-size="13" fill="#1d6b33">สุ่มบิต + ฐาน (ผู้ส่ง)</text>
+
+      <rect x="240" y="40" width="180" height="70" rx="12" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.5"/>
+      <text x="330" y="68" text-anchor="middle" font-size="16" fill="#46248c" font-weight="600">คอมพิวเตอร์ · Server</text>
+      <text x="330" y="90" text-anchor="middle" font-size="13" fill="#5b3aa8">ตัวกลาง + แลกเปลี่ยนฐาน</text>
+
+      <rect x="460" y="40" width="180" height="70" rx="12" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.5"/>
+      <text x="550" y="68" text-anchor="middle" font-size="16" fill="#13502a" font-weight="600">micro:bit · Bob</text>
+      <text x="550" y="90" text-anchor="middle" font-size="13" fill="#1d6b33">สุ่มฐานวัด (ผู้รับ)</text>
+
+      <rect x="240" y="160" width="180" height="56" rx="12" fill="#dce9fb" stroke="#1b4f9b" stroke-width="1.5"/>
+      <text x="330" y="184" text-anchor="middle" font-size="15" fill="#163e7a" font-weight="600">เบราว์เซอร์ (จอแสดงผล)</text>
+      <text x="330" y="202" text-anchor="middle" font-size="12.5" fill="#1b4f9b">เห็นทุกขั้นตอนแบบสด ๆ</text>
+
+      <line x1="200" y1="75" x2="240" y2="75" stroke="#5b6470" stroke-width="1.6" marker-end="url(#aA)"/>
+      <line x1="460" y1="75" x2="420" y2="75" stroke="#5b6470" stroke-width="1.6" marker-end="url(#aA)"/>
+      <line x1="330" y1="110" x2="330" y2="160" stroke="#5b6470" stroke-width="1.6" marker-end="url(#aA)"/>
+      <text x="220" y="32" text-anchor="middle" font-size="12" fill="#5b6470">Bluetooth</text>
+      <text x="440" y="32" text-anchor="middle" font-size="12" fill="#5b6470">Bluetooth</text>
+    </svg>
+    <figcaption>รูปที่ 1 — ภาพรวมระบบ: micro:bit สองตัวคุยกับ Server ผ่าน Bluetooth แล้ว Server แสดงผลบนเบราว์เซอร์</figcaption>
+  </figure>
+
+  <h3>ใครทำหน้าที่อะไร</h3>
+  <table>
+    <tr><th>ส่วน</th><th>หน้าที่</th></tr>
+    <tr><td>micro:bit Alice</td><td>สุ่มบิต (0/1) และฐาน (R/X) เอง, เทียบฐานเอง, ตัดสิน KEEP/DROP เอง</td></tr>
+    <tr><td>micro:bit Bob</td><td>สุ่มฐานวัดเอง, รับค่าที่วัดได้, เทียบฐานเอง, ตัดสิน KEEP/DROP เอง</td></tr>
+    <tr><td>Server (คอมพิวเตอร์)</td><td>เป็นตัวกลาง “แลกเปลี่ยนฐาน” ระหว่างสองบอร์ด และส่งผลไปแสดงบนเบราว์เซอร์</td></tr>
+  </table>
+</section>
+
+<!-- ===================== 2. PER ROUND ===================== -->
+<section>
+  <h2>2. การทำงาน 1 รอบ ทำงานอย่างไร</h2>
+  <p>ระบบทำงานเป็น “รอบ” ทีละ 1 บิต รอบหนึ่งมีลำดับดังรูป สิ่งที่ micro:bit ตัดสินใจเองคือขั้นเทียบฐานและ KEEP/DROP</p>
+
+  <figure class="nobreak">
+    <svg viewBox="0 0 660 470" xmlns="http://www.w3.org/2000/svg" font-family="Sarabun, sans-serif">
+      <defs><marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+      <rect x="170" y="20" width="320" height="46" rx="10" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.4"/>
+      <text x="330" y="48" text-anchor="middle" font-size="14.5" fill="#13502a">① Alice สุ่ม บิต (0/1) + ฐาน (R/X)</text>
+
+      <rect x="170" y="84" width="320" height="46" rx="10" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.4"/>
+      <text x="330" y="112" text-anchor="middle" font-size="14.5" fill="#13502a">② Bob สุ่ม ฐานวัด (R/X) ของตัวเอง</text>
+
+      <rect x="120" y="148" width="420" height="46" rx="10" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.4"/>
+      <text x="330" y="176" text-anchor="middle" font-size="14.5" fill="#46248c">③ Server คำนวณค่าที่ Bob “วัดได้” แล้วส่งให้ Bob</text>
+
+      <rect x="120" y="212" width="420" height="46" rx="10" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.4"/>
+      <text x="330" y="240" text-anchor="middle" font-size="14.5" fill="#46248c">④ Server แลกเปลี่ยน “ฐาน” ให้ทั้งสองฝั่งรู้ของกันและกัน</text>
+
+      <polygon points="330,278 470,322 330,366 190,322" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.4"/>
+      <text x="330" y="318" text-anchor="middle" font-size="14.5" fill="#7a4f08">⑤ ฐานของ Alice กับ Bob</text>
+      <text x="330" y="336" text-anchor="middle" font-size="14.5" fill="#7a4f08">ตรงกันไหม?</text>
+
+      <rect x="40" y="392" width="250" height="54" rx="10" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.4"/>
+      <text x="165" y="414" text-anchor="middle" font-size="14.5" fill="#13502a" font-weight="600">ตรงกัน → KEEP</text>
+      <text x="165" y="434" text-anchor="middle" font-size="12.5" fill="#1d6b33">เก็บบิตนี้เข้ากุญแจ</text>
+
+      <rect x="370" y="392" width="250" height="54" rx="10" fill="#f3e3e3" stroke="#9b3b3b" stroke-width="1.4"/>
+      <text x="495" y="414" text-anchor="middle" font-size="14.5" fill="#7a2a2a" font-weight="600">ต่างกัน → DROP</text>
+      <text x="495" y="434" text-anchor="middle" font-size="12.5" fill="#9b3b3b">ทิ้งบิตนี้</text>
+
+      <line x1="330" y1="66" x2="330" y2="84" stroke="#5b6470" stroke-width="1.5" marker-end="url(#aB)"/>
+      <line x1="330" y1="130" x2="330" y2="148" stroke="#5b6470" stroke-width="1.5" marker-end="url(#aB)"/>
+      <line x1="330" y1="194" x2="330" y2="212" stroke="#5b6470" stroke-width="1.5" marker-end="url(#aB)"/>
+      <line x1="330" y1="258" x2="330" y2="278" stroke="#5b6470" stroke-width="1.5" marker-end="url(#aB)"/>
+      <line x1="270" y1="340" x2="165" y2="392" stroke="#1d6b33" stroke-width="1.5" marker-end="url(#aB)"/>
+      <line x1="390" y1="340" x2="495" y2="392" stroke="#9b3b3b" stroke-width="1.5" marker-end="url(#aB)"/>
+    </svg>
+    <figcaption>รูปที่ 2 — ลำดับการทำงาน 1 รอบ (ขั้น ⑤ คือสิ่งที่ micro:bit ตัดสินใจเอง)</figcaption>
+  </figure>
+
+  <div class="box info">
+    <b>ทำไม Server ต้องคำนวณค่าที่ Bob วัดได้ (ขั้น ③)</b>
+    ในเวอร์ชันนี้ “ช่องสัญญาณ” ถูกจำลองโดย Server (ยังไม่ใช้แสงจริง) เมื่อในอนาคตเปลี่ยนไปใช้เซนเซอร์แสง
+    Bob จะอ่านค่าจากเซนเซอร์เองแทนขั้น ③ ส่วนขั้นเทียบฐาน/ตัดสินบนบอร์ดยังเหมือนเดิม
+  </div>
+
+  <div class="box tip">
+    <b>เดินช้า ๆ ให้คนดูทัน (บนหน้าจอ micro:bit)</b>
+    แต่ละบอร์ดจะหน่วงเวลาให้ผู้ชมเห็นทุกขั้น: <b>โชว์เกต (ฐาน) ที่เลือกค้างไว้ 2 วินาที</b> →
+    Alice โชว์ “บิตที่ส่ง” → Bob โชว์ “บิตที่รับได้” → แล้วโชว์ผล KEEP/DROP
+    โดยบอร์ดจะตอบกลับ Server หลังแสดงผลเสร็จ จึงเดินทีละฝั่งตามลำดับ (~7–8 วินาที/บิต) ·
+    ปรับเร็ว/ช้าได้ที่ค่า <code>basic.pause(...)</code> ในโค้ด · ส่วนหน้าจอ Dashboard ยังแสดงเหมือนเดิมทุกอย่าง
+  </div>
+</section>
+
+<!-- ===================== 3. PREP ===================== -->
+<section>
+  <h2>3. สิ่งที่ต้องเตรียม</h2>
+  <table>
+    <tr><th>รายการ</th><th>รายละเอียด</th></tr>
+    <tr><td>micro:bit × 2</td><td>แนะนำรุ่น V2 (Bluetooth เสถียรกว่า) ตัวหนึ่งทำเป็น Alice อีกตัวเป็น Bob</td></tr>
+    <tr><td>สาย USB × 1–2</td><td>สำหรับแฟลชโปรแกรมลงบอร์ด</td></tr>
+    <tr><td>คอมพิวเตอร์</td><td>เปิด Bluetooth ได้ ใช้รัน Server (Python) และเปิดเบราว์เซอร์</td></tr>
+    <tr><td>เบราว์เซอร์</td><td>Google Chrome หรือ Microsoft Edge (เปิด MakeCode และ Dashboard)</td></tr>
+    <tr><td>อินเทอร์เน็ต</td><td>ใช้ตอนเปิดเว็บ <code>makecode.microbit.org</code> และเพิ่มส่วนขยาย</td></tr>
+  </table>
+  <div class="box tip"><b>เคล็ดลับ</b> ติดสติกเกอร์ที่บอร์ดว่า “A” และ “B” กันสับสน (แต่จริง ๆ Server แยกออกเองจากข้อความ HELLO)</div>
+</section>
+
+<!-- ===================== 4. SETUP MAKECODE ===================== -->
+<section>
+  <h2>4. เปิด MakeCode + เพิ่ม Bluetooth + ตั้งค่าสำคัญ</h2>
+  <div class="box warn">
+    <b>ขั้นตอนนี้ห้ามข้าม!</b>
+    ถ้าไม่เพิ่มส่วนขยาย Bluetooth และไม่ตั้งค่า “No Pairing Required” โปรแกรมจะ Compile ไม่ผ่าน
+    หรือ Server จะเชื่อมต่อบอร์ดไม่ได้
+  </div>
+
+  <p><span class="step-num">1</span> เปิดเว็บ <code>https://makecode.microbit.org</code> แล้วกด <b>New Project</b> (สร้าง 2 โปรเจกต์: หนึ่งสำหรับ Alice หนึ่งสำหรับ Bob)</p>
+
+  <p><span class="step-num">2</span> กดปุ่ม <b>Extensions</b> (อยู่ในเมนูรูปเฟือง หรือใต้กล่องบล็อก) แล้วค้นหาคำว่า <b>Bluetooth</b> และกดเพิ่ม</p>
+  <div class="box info">เมื่อเพิ่ม Bluetooth แล้ว บล็อกหมวด <b>Radio</b> จะหายไป — เป็นเรื่องปกติ เพราะโปรเจกต์นี้ใช้ Bluetooth ไม่ใช้ Radio</div>
+
+  <p><span class="step-num">3</span> กดรูป <b>เฟือง (⚙) → Project Settings</b> แล้วเลื่อนหาหัวข้อ Bluetooth จากนั้นเลือก:</p>
+  <div class="box warn"><b>ตั้งค่า:</b> “No Pairing Required: Anyone can connect via Bluetooth.”<br/>
+  (ตัวเลือกนี้ทำให้ Server เชื่อมต่อได้โดยไม่ต้องจับคู่รหัส)</div>
+
+  <p><span class="step-num">4</span> เสร็จแล้วพร้อมเขียนโปรแกรม — ไปบทที่ 5</p>
+</section>
+
+<!-- ===================== 5. PASTE CODE ===================== -->
+<section>
+  <h2>5. วิธีที่ง่ายและชัวร์ที่สุด: วางโค้ดแล้วสลับเป็นบล็อก</h2>
+  <p>MakeCode สลับไปมาระหว่างมุมมอง <b>Blocks</b> และ <b>JavaScript</b> ได้ วิธีที่เร็วและไม่มีพลาดคือ
+  วางโค้ด JavaScript ด้านล่างแล้วสลับกลับมาเป็น Blocks ระบบจะจัดเรียงบล็อกให้อัตโนมัติ
+  (โค้ดนี้เขียนมาให้แปลงเป็นบล็อกได้สะอาด)</p>
+
+  <p><span class="step-num">1</span> ที่แถบด้านบน กดสลับเป็น <b>JavaScript</b> &nbsp; <span class="step-num">2</span> ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดของบอร์ดนั้น &nbsp; <span class="step-num">3</span> กดสลับกลับเป็น <b>Blocks</b></p>
+
+  <h3>โค้ดของ Alice</h3>
+  <pre>let aBit = 0
+let aBasis = ""
+
+function showBasis (basis: string) {
+    if (basis == "R") {
+        basic.showLeds(`. . # . .  . . # . .  # # # # #  . . # . .  . . # . .`)
+    } else {
+        basic.showLeds(`# . . . #  . # . # .  . . # . .  . # . # .  # . . . #`)
+    }
+}
+function showDecision (keep: boolean) {
+    if (keep) {
+        basic.showLeds(`. . . . #  . . . # .  # . # . .  . # # . .  . . # . .`)
+    } else {
+        basic.showLeds(`. . . . .  . . . . .  . . # . .  . . . . .  . . . . .`)
+    }
+}
+
+bluetooth.onBluetoothConnected(function () {
+    basic.showIcon(IconNames.Yes)
+    basic.pause(300)
+    bluetooth.uartWriteLine("HELLO ALICE")
+})
+bluetooth.onBluetoothDisconnected(function () {
+    basic.showIcon(IconNames.No)
+})
+bluetooth.onUartDataReceived(serial.delimiters(Delimiters.NewLine), function () {
+    let msg = bluetooth.uartReadUntil(serial.delimiters(Delimiters.NewLine))
+    let parts = msg.split(" ")
+    if (parts[0] == "WHO") {
+        bluetooth.uartWriteLine("HELLO ALICE")
+    } else if (parts[0] == "PREP") {
+        let round = parts[1]
+        aBit = Math.randomRange(0, 1)
+        if (Math.randomRange(0, 1) == 0) { aBasis = "R" } else { aBasis = "X" }
+        showBasis(aBasis)
+        basic.pause(2000)
+        basic.showNumber(aBit)
+        basic.pause(1200)
+        bluetooth.uartWriteLine("BIT " + round + " " + aBit + " " + aBasis)
+    } else if (parts[0] == "PEER") {
+        let round = parts[1]
+        let bobBasis = parts[2]
+        let keep = bobBasis == aBasis
+        showDecision(keep)
+        basic.pause(1200)
+        let decision = "DROP"
+        if (keep) { decision = "KEEP" }
+        bluetooth.uartWriteLine("SIFT " + round + " " + decision + " " + aBit)
+    }
+})
+bluetooth.startUartService()
+basic.showString("A")</pre>
+
+  <h3>โค้ดของ Bob</h3>
+  <pre>let bBasis = ""
+let bBit = 0
+
+function showBasis (basis: string) {
+    if (basis == "R") {
+        basic.showLeds(`. . # . .  . . # . .  # # # # #  . . # . .  . . # . .`)
+    } else {
+        basic.showLeds(`# . . . #  . # . # .  . . # . .  . # . # .  # . . . #`)
+    }
+}
+function showDecision (keep: boolean) {
+    if (keep) {
+        basic.showLeds(`. . . . #  . . . # .  # . # . .  . # # . .  . . # . .`)
+    } else {
+        basic.showLeds(`. . . . .  . . . . .  . . # . .  . . . . .  . . . . .`)
+    }
+}
+
+bluetooth.onBluetoothConnected(function () {
+    basic.showIcon(IconNames.Yes)
+    basic.pause(300)
+    bluetooth.uartWriteLine("HELLO BOB")
+})
+bluetooth.onBluetoothDisconnected(function () {
+    basic.showIcon(IconNames.No)
+})
+bluetooth.onUartDataReceived(serial.delimiters(Delimiters.NewLine), function () {
+    let msg = bluetooth.uartReadUntil(serial.delimiters(Delimiters.NewLine))
+    let parts = msg.split(" ")
+    if (parts[0] == "WHO") {
+        bluetooth.uartWriteLine("HELLO BOB")
+    } else if (parts[0] == "MEAS") {
+        let round = parts[1]
+        if (Math.randomRange(0, 1) == 0) { bBasis = "R" } else { bBasis = "X" }
+        showBasis(bBasis)
+        basic.pause(2000)
+        bluetooth.uartWriteLine("BASIS " + round + " " + bBasis)
+    } else if (parts[0] == "RECV") {
+        bBit = parseFloat(parts[2])
+        basic.showNumber(bBit)
+        basic.pause(1500)
+    } else if (parts[0] == "PEER") {
+        let round = parts[1]
+        let aliceBasis = parts[2]
+        let keep = aliceBasis == bBasis
+        showDecision(keep)
+        basic.pause(1200)
+        let decision = "DROP"
+        if (keep) { decision = "KEEP" }
+        bluetooth.uartWriteLine("SIFT " + round + " " + decision + " " + bBit)
+    }
+})
+bluetooth.startUartService()
+basic.showString("B")</pre>
+
+  <div class="box tip"><b>ถ้าสลับเป็น Blocks แล้วเห็นบล็อกครบ ไม่มีบล็อกสีเทา</b> แปลว่าเรียบร้อย พร้อมไปบทที่ 8 เพื่อ Compile ได้เลย — แต่ถ้าอยากเข้าใจว่าแต่ละบล็อกทำอะไร อ่านบทที่ 6–7 ต่อ</div>
+</section>
+
+<!-- ===================== 6. ALICE BLOCKS ===================== -->
+<section>
+  <h2>6. เข้าใจโปรแกรม Alice ทีละบล็อก</h2>
+  <p>โปรแกรมของแต่ละบอร์ดคือชุดของ “บล็อกเหตุการณ์ (event)” ที่ทำงานเมื่อมีเหตุการณ์เกิดขึ้น ไม่ใช่โปรแกรมเส้นเดียว</p>
+
+  <figure class="nobreak">
+    <svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" font-family="Sarabun, sans-serif">
+      <defs><marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="20" y="20" width="150" height="44" rx="9" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.4"/>
+      <text x="95" y="40" text-anchor="middle" font-size="13" fill="#13502a">on data received</text>
+      <text x="95" y="56" text-anchor="middle" font-size="11.5" fill="#1d6b33">อ่านบรรทัด + แยกคำ</text>
+
+      <polygon points="95,86 165,108 95,130 25,108" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.3"/>
+      <text x="95" y="112" text-anchor="middle" font-size="12.5" fill="#7a4f08">cmd = ?</text>
+
+      <rect x="210" y="78" width="150" height="40" rx="8" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.2"/>
+      <text x="285" y="103" text-anchor="middle" font-size="12.5" fill="#7a4f08">ถ้า cmd = "PREP"</text>
+      <rect x="385" y="78" width="120" height="40" rx="8" fill="#eef1f6" stroke="#7b8699" stroke-width="1.2"/>
+      <text x="445" y="96" text-anchor="middle" font-size="12" fill="#2b3a55">สุ่มบิต+ฐาน</text>
+      <text x="445" y="110" text-anchor="middle" font-size="11" fill="#5b6470">แสดงผล</text>
+      <rect x="525" y="78" width="115" height="40" rx="8" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.2"/>
+      <text x="582" y="103" text-anchor="middle" font-size="12.5" fill="#46248c">ส่ง BIT</text>
+
+      <rect x="210" y="160" width="150" height="40" rx="8" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.2"/>
+      <text x="285" y="185" text-anchor="middle" font-size="12.5" fill="#7a4f08">ถ้า cmd = "PEER"</text>
+      <rect x="385" y="160" width="120" height="40" rx="8" fill="#eef1f6" stroke="#7b8699" stroke-width="1.2"/>
+      <text x="445" y="178" text-anchor="middle" font-size="12" fill="#2b3a55">เทียบฐาน</text>
+      <text x="445" y="192" text-anchor="middle" font-size="11" fill="#5b6470">แสดง KEEP/DROP</text>
+      <rect x="525" y="160" width="115" height="40" rx="8" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.2"/>
+      <text x="582" y="185" text-anchor="middle" font-size="12.5" fill="#46248c">ส่ง SIFT</text>
+
+      <line x1="95" y1="64" x2="95" y2="86" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+      <line x1="165" y1="108" x2="210" y2="98" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+      <line x1="120" y1="120" x2="210" y2="178" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+      <line x1="360" y1="98" x2="385" y2="98" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+      <line x1="505" y1="98" x2="525" y2="98" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+      <line x1="360" y1="180" x2="385" y2="180" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+      <line x1="505" y1="180" x2="525" y2="180" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aC)"/>
+    </svg>
+    <figcaption>รูปที่ 3 — โครงสร้างการทำงานของ Alice เมื่อได้รับข้อความ (มี 2 คำสั่ง: PREP และ PEER)</figcaption>
+  </figure>
+
+  <h3>6.1 เมื่อเริ่มทำงาน (on start)</h3>
+  <div class="blocks nobreak">
+    <div class="sblock hat" style="background:#2b7fe0;">on start <span class="tag">(Basic)</span></div>
+    <div class="sblock" style="background:#3b4a59; margin-left:18px;">bluetooth: start uart service <span class="tag">(Bluetooth)</span></div>
+    <div class="sblock" style="background:#2b7fe0; margin-left:18px;">show string “A” <span class="tag">(Basic)</span></div>
+  </div>
+  <p class="muted">เปิดบริการ Bluetooth UART (ช่องทางคุยกับ Server) และแสดงตัวอักษร A เพื่อบอกว่านี่คือบอร์ด Alice</p>
+
+  <h3>6.2 เมื่อเชื่อมต่อ/หลุดการเชื่อมต่อ</h3>
+  <div class="blocks nobreak">
+    <div class="sblock hat" style="background:#3b4a59;">on bluetooth connected <span class="tag">(Bluetooth)</span></div>
+    <div class="sblock" style="background:#2b7fe0; margin-left:18px;">show icon ✓ <span class="tag">(Basic)</span></div>
+    <div class="sblock" style="background:#2b7fe0; margin-left:18px;">pause 300 ms <span class="tag">(Basic)</span></div>
+    <div class="sblock" style="background:#3b4a59; margin-left:18px;">bluetooth: uart write line “HELLO ALICE” <span class="tag">(Bluetooth)</span></div>
+  </div>
+  <div class="blocks nobreak">
+    <div class="sblock hat" style="background:#3b4a59;">on bluetooth disconnected <span class="tag">(Bluetooth)</span></div>
+    <div class="sblock" style="background:#2b7fe0; margin-left:18px;">show icon ✗ <span class="tag">(Basic)</span></div>
+  </div>
+  <p class="muted">เมื่อ Server ต่อสำเร็จ บอร์ดจะส่ง “HELLO ALICE” เพื่อบอกว่าตัวเองคือ Alice (Server ใช้บรรทัดนี้แยกว่าใครเป็นใคร)</p>
+
+  <h3>6.3 เมื่อได้รับข้อความจาก Server (หัวใจของโปรแกรม)</h3>
+  <div class="blocks nobreak">
+    <div class="cblock">
+      <div class="head" style="background:#3b4a59;">on uart data received (newline) <span class="tag">(Bluetooth)</span></div>
+      <div class="body" style="border-color:#3b4a59;">
+        <div class="sblock" style="background:#cf5a2a;">set <b>msg</b> = uart read until (newline) <span class="tag">(Variables/Bluetooth)</span></div>
+        <div class="sblock" style="background:#cf5a2a;">set <b>parts</b> = split <b>msg</b> at “ ” <span class="tag">(Text)</span></div>
+        <div class="cblock">
+          <div class="head" style="background:#2aa84a;">ถ้า (parts[0] = “PREP”) <span class="tag">(Logic)</span></div>
+          <div class="body" style="border-color:#2aa84a;">
+            <div class="sblock" style="background:#cf5a2a;">set <b>aBit</b> = pick random 0 to 1 <span class="tag">(Math)</span></div>
+            <div class="sblock" style="background:#2aa84a;">ถ้า random = 0 → aBasis “R” ไม่งั้น “X”</div>
+            <div class="sblock" style="background:#2b7fe0;">show basis แล้ว show number aBit <span class="tag">(Basic)</span></div>
+            <div class="sblock" style="background:#3b4a59;">uart write line “BIT ” + round + bit + basis</div>
+          </div>
+        </div>
+        <div class="cblock">
+          <div class="head" style="background:#2aa84a;">ไม่งั้นถ้า (parts[0] = “PEER”) <span class="tag">(Logic)</span></div>
+          <div class="body" style="border-color:#2aa84a;">
+            <div class="sblock" style="background:#cf5a2a;">set <b>keep</b> = (parts[2] = aBasis) <span class="tag">เทียบฐานเอง</span></div>
+            <div class="sblock" style="background:#2b7fe0;">show KEEP หรือ DROP</div>
+            <div class="sblock" style="background:#3b4a59;">uart write line “SIFT ” + round + decision + bit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. BOB BLOCKS ===================== -->
+<section>
+  <h2>7. เข้าใจโปรแกรม Bob ทีละบล็อก</h2>
+  <p>ส่วน on start / connected / disconnected เหมือน Alice ทุกอย่าง ต่างแค่แสดงตัวอักษร <b>B</b> และส่ง <b>HELLO BOB</b>
+  ส่วนที่ต่างจริง ๆ คือ on data received ซึ่งมี 3 คำสั่ง: MEAS, RECV, PEER</p>
+
+  <figure class="nobreak">
+    <svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" font-family="Sarabun, sans-serif">
+      <defs><marker id="aD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="20" y="20" width="150" height="44" rx="9" fill="#d8f0dd" stroke="#1d6b33" stroke-width="1.4"/>
+      <text x="95" y="40" text-anchor="middle" font-size="13" fill="#13502a">on data received</text>
+      <text x="95" y="56" text-anchor="middle" font-size="11.5" fill="#1d6b33">อ่านบรรทัด + แยกคำ</text>
+      <polygon points="95,86 165,108 95,130 25,108" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.3"/>
+      <text x="95" y="112" text-anchor="middle" font-size="12.5" fill="#7a4f08">cmd = ?</text>
+
+      <rect x="210" y="64" width="150" height="38" rx="8" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.2"/>
+      <text x="285" y="88" text-anchor="middle" font-size="12.5" fill="#7a4f08">ถ้า cmd = "MEAS"</text>
+      <rect x="385" y="64" width="120" height="38" rx="8" fill="#eef1f6" stroke="#7b8699" stroke-width="1.2"/>
+      <text x="445" y="88" text-anchor="middle" font-size="12" fill="#2b3a55">สุ่มฐาน + แสดง</text>
+      <rect x="525" y="64" width="115" height="38" rx="8" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.2"/>
+      <text x="582" y="88" text-anchor="middle" font-size="12.5" fill="#46248c">ส่ง BASIS</text>
+
+      <rect x="210" y="142" width="150" height="38" rx="8" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.2"/>
+      <text x="285" y="166" text-anchor="middle" font-size="12.5" fill="#7a4f08">ถ้า cmd = "RECV"</text>
+      <rect x="385" y="142" width="120" height="38" rx="8" fill="#eef1f6" stroke="#7b8699" stroke-width="1.2"/>
+      <text x="445" y="160" text-anchor="middle" font-size="12" fill="#2b3a55">เก็บบิตที่วัดได้</text>
+      <text x="445" y="174" text-anchor="middle" font-size="11" fill="#5b6470">show number</text>
+
+      <rect x="210" y="220" width="150" height="38" rx="8" fill="#fdeccb" stroke="#8a5a08" stroke-width="1.2"/>
+      <text x="285" y="244" text-anchor="middle" font-size="12.5" fill="#7a4f08">ถ้า cmd = "PEER"</text>
+      <rect x="385" y="220" width="120" height="38" rx="8" fill="#eef1f6" stroke="#7b8699" stroke-width="1.2"/>
+      <text x="445" y="238" text-anchor="middle" font-size="12" fill="#2b3a55">เทียบฐาน</text>
+      <text x="445" y="252" text-anchor="middle" font-size="11" fill="#5b6470">แสดง KEEP/DROP</text>
+      <rect x="525" y="220" width="115" height="38" rx="8" fill="#e7ddfb" stroke="#5b3aa8" stroke-width="1.2"/>
+      <text x="582" y="244" text-anchor="middle" font-size="12.5" fill="#46248c">ส่ง SIFT</text>
+
+      <line x1="95" y1="64" x2="95" y2="86" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="165" y1="105" x2="210" y2="83" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="120" y1="112" x2="210" y2="161" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="110" y1="125" x2="210" y2="239" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="360" y1="83" x2="385" y2="83" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="505" y1="83" x2="525" y2="83" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="360" y1="161" x2="385" y2="161" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="360" y1="239" x2="385" y2="239" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+      <line x1="505" y1="239" x2="525" y2="239" stroke="#5b6470" stroke-width="1.4" marker-end="url(#aD)"/>
+    </svg>
+    <figcaption>รูปที่ 4 — โครงสร้างการทำงานของ Bob เมื่อได้รับข้อความ (3 คำสั่ง: MEAS, RECV, PEER)</figcaption>
+  </figure>
+
+  <h3>7.1 on data received ของ Bob</h3>
+  <div class="blocks nobreak">
+    <div class="cblock">
+      <div class="head" style="background:#3b4a59;">on uart data received (newline) <span class="tag">(Bluetooth)</span></div>
+      <div class="body" style="border-color:#3b4a59;">
+        <div class="sblock" style="background:#cf5a2a;">set <b>msg</b> = uart read until (newline)</div>
+        <div class="sblock" style="background:#cf5a2a;">set <b>parts</b> = split <b>msg</b> at “ ”</div>
+        <div class="cblock">
+          <div class="head" style="background:#2aa84a;">ถ้า (parts[0] = “MEAS”)</div>
+          <div class="body" style="border-color:#2aa84a;">
+            <div class="sblock" style="background:#2aa84a;">ถ้า random = 0 → bBasis “R” ไม่งั้น “X”</div>
+            <div class="sblock" style="background:#2b7fe0;">show basis</div>
+            <div class="sblock" style="background:#3b4a59;">uart write line “BASIS ” + round + basis</div>
+          </div>
+        </div>
+        <div class="cblock">
+          <div class="head" style="background:#2aa84a;">ไม่งั้นถ้า (parts[0] = “RECV”)</div>
+          <div class="body" style="border-color:#2aa84a;">
+            <div class="sblock" style="background:#cf5a2a;">set <b>bBit</b> = parts[2] (แปลงเป็นตัวเลข) <span class="tag">(Text)</span></div>
+            <div class="sblock" style="background:#2b7fe0;">show number bBit</div>
+          </div>
+        </div>
+        <div class="cblock">
+          <div class="head" style="background:#2aa84a;">ไม่งั้นถ้า (parts[0] = “PEER”)</div>
+          <div class="body" style="border-color:#2aa84a;">
+            <div class="sblock" style="background:#cf5a2a;">set <b>keep</b> = (parts[2] = bBasis) <span class="tag">เทียบฐานเอง</span></div>
+            <div class="sblock" style="background:#2b7fe0;">show KEEP หรือ DROP</div>
+            <div class="sblock" style="background:#3b4a59;">uart write line “SIFT ” + round + decision + bit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. COMPILE ===================== -->
+<section>
+  <h2>8. ดาวน์โหลด (Compile) และแฟลชลงบอร์ด</h2>
+  <p><span class="step-num">1</span> เสียบ micro:bit เข้ากับคอมพิวเตอร์ด้วยสาย USB (จะขึ้นไดรฟ์ชื่อ <code>MICROBIT</code>)</p>
+  <p><span class="step-num">2</span> ในโปรเจกต์ Alice กดปุ่ม <b>Download</b> มุมซ้ายล่าง</p>
+  <ul>
+    <li>ถ้าจับคู่อุปกรณ์ไว้ (Connect Device) ระบบจะแฟลชให้อัตโนมัติ</li>
+    <li>ถ้าไม่ ระบบจะดาวน์โหลดไฟล์ <code>.hex</code> ให้ลาก/คัดลอกไฟล์ไปวางบนไดรฟ์ <code>MICROBIT</code></li>
+  </ul>
+  <p><span class="step-num">3</span> ทำซ้ำกับโปรเจกต์ Bob ลงบอร์ดอีกตัว</p>
+
+  <div class="box tip"><b>ดูว่าสำเร็จ:</b> เมื่อเปิดเครื่อง บอร์ดควรโชว์ตัวอักษร <b>A</b> และ <b>B</b> ตามลำดับ — เท่านี้คือ Compile และแฟลชผ่านแล้ว</div>
+
+  <div class="box warn"><b>ถ้า Compile ไม่ผ่าน / มีบล็อกสีเทา</b> มักเกิดจากยังไม่ได้เพิ่มส่วนขยาย Bluetooth (กลับไปบทที่ 4) หรือมีบล็อกที่วางไม่ครบ ลองวางโค้ดใหม่ตามบทที่ 5</div>
+</section>
+
+<!-- ===================== 9. CONNECT SERVER ===================== -->
+<section>
+  <h2>9. เชื่อมต่อ Server และทดสอบ</h2>
+  <p>ฝั่งคอมพิวเตอร์ (ในโฟลเดอร์โปรเจกต์):</p>
+  <pre>pip install -r requirements.txt
+pip install bleak
+python run.py --ble</pre>
+  <p>จากนั้นเปิดเบราว์เซอร์ไปที่ <code>http://127.0.0.1:8000</code></p>
+  <ol>
+    <li>เปิดบอร์ดทั้งสองให้แสดง A และ B</li>
+    <li>บนหน้าเว็บ กดปุ่ม <b>Connect micro:bits</b></li>
+    <li>เมื่อต่อสำเร็จ บอร์ดจะแสดง ✓ และจุด Alice/Bob บนหน้าเว็บจะเป็นสีเขียว</li>
+    <li>กด <b>Start</b> เพื่อเริ่มเดินโปรโตคอล แล้วดูตารางผลทีละบิต</li>
+  </ol>
+  <div class="box info"><b>ครั้งแรกบน macOS</b> ระบบจะถามสิทธิ์ Bluetooth ให้กด Allow · ถ้าหา micro:bit ไม่เจอ ตรวจว่าตั้ง “No Pairing Required” แล้ว (บทที่ 4)</div>
+  <div class="box tip"><b>อยากลองก่อนมีบอร์ดจริง?</b> ใช้ <code>python run.py</code> (โหมดจำลอง) ระบบจะปลอม micro:bit ให้ ดูหน้าเว็บทำงานได้เลย</div>
+</section>
+
+<!-- ===================== 10. APPENDIX ===================== -->
+<section>
+  <h2>10. ภาคผนวก</h2>
+
+  <h3>10.1 ตารางคำสั่งที่รับส่ง (Wire Protocol)</h3>
+  <table>
+    <tr><th>ทิศทาง</th><th>ข้อความ</th><th>ความหมาย</th></tr>
+    <tr><td>Server → Alice</td><td><code>PREP &lt;รอบ&gt;</code></td><td>ให้ Alice เตรียมบิต+ฐานใหม่</td></tr>
+    <tr><td>Alice → Server</td><td><code>BIT &lt;รอบ&gt; &lt;บิต&gt; &lt;R/X&gt;</code></td><td>บิตและฐานที่ Alice สุ่ม</td></tr>
+    <tr><td>Server → Bob</td><td><code>MEAS &lt;รอบ&gt;</code></td><td>ให้ Bob เลือกฐานวัด</td></tr>
+    <tr><td>Bob → Server</td><td><code>BASIS &lt;รอบ&gt; &lt;R/X&gt;</code></td><td>ฐานวัดของ Bob</td></tr>
+    <tr><td>Server → Bob</td><td><code>RECV &lt;รอบ&gt; &lt;บิต&gt;</code></td><td>บิตที่ Bob วัดได้</td></tr>
+    <tr><td>Server → Alice</td><td><code>PEER &lt;รอบ&gt; &lt;ฐาน Bob&gt;</code></td><td>ส่งฐานของ Bob ให้ Alice</td></tr>
+    <tr><td>Server → Bob</td><td><code>PEER &lt;รอบ&gt; &lt;ฐาน Alice&gt;</code></td><td>ส่งฐานของ Alice ให้ Bob</td></tr>
+    <tr><td>Alice/Bob → Server</td><td><code>SIFT &lt;รอบ&gt; &lt;KEEP/DROP&gt; &lt;บิต&gt;</code></td><td>ผลการตัดสินบนบอร์ด</td></tr>
+    <tr><td>Alice/Bob → Server</td><td><code>HELLO ALICE / BOB</code></td><td>บอกว่าตัวเองคือใคร (ตอนเชื่อมต่อ)</td></tr>
+  </table>
+
+  <h3>10.2 ความหมายของไฟ LED</h3>
+  <table>
+    <tr><th>หน้าจอ</th><th>ความหมาย</th></tr>
+    <tr><td>เครื่องหมาย +</td><td>เลือกฐาน R (rectilinear)</td></tr>
+    <tr><td>เครื่องหมาย ×</td><td>เลือกฐาน X (diagonal)</td></tr>
+    <tr><td>เลข 0 / 1</td><td>ค่าบิต (Alice: ที่เตรียม, Bob: ที่วัดได้)</td></tr>
+    <tr><td>เครื่องหมายถูก</td><td>บอร์ดตัดสิน KEEP (ฐานตรงกัน)</td></tr>
+    <tr><td>จุดเดียวกลางจอ</td><td>บอร์ดตัดสิน DROP (ฐานต่างกัน)</td></tr>
+    <tr><td>✓ / ✗ (ไอคอน)</td><td>Bluetooth ต่อแล้ว / หลุด</td></tr>
+  </table>
+
+  <h3>10.3 ตัวแปรที่ใช้ (สร้างผ่านหมวด Variables)</h3>
+  <table>
+    <tr><th>Alice</th><th>Bob</th></tr>
+    <tr><td><code>msg, parts, round, aBit, aBasis, bobBasis, keep, decision</code></td>
+        <td><code>msg, parts, round, bBasis, bBit, aliceBasis, keep, decision</code></td></tr>
+  </table>
+
+  <h3>10.4 แก้ปัญหาที่พบบ่อย</h3>
+  <table>
+    <tr><th>อาการ</th><th>วิธีแก้</th></tr>
+    <tr><td>มีบล็อกสีเทา / Compile ไม่ผ่าน</td><td>ยังไม่ได้เพิ่มส่วนขยาย Bluetooth (บทที่ 4) หรือใช้ ternary ในโค้ด — ใช้โค้ดในบทที่ 5</td></tr>
+    <tr><td>Server หา micro:bit ไม่เจอ</td><td>ยังไม่ได้ตั้ง “No Pairing Required” / บอร์ดไม่ได้เปิด / Bluetooth คอมปิดอยู่</td></tr>
+    <tr><td>ต่อได้แต่ไม่เดินโปรโตคอล</td><td>ตรวจว่าแฟลชโค้ด Alice กับ Bob ถูกตัว (จอแสดง A และ B)</td></tr>
+    <tr><td>เชื่อมต่อหลุดบ่อย</td><td>วางบอร์ดให้ใกล้คอม ลดสิ่งกีดขวาง ใช้ micro:bit V2</td></tr>
+    <tr><td>macOS ไม่ให้ใช้ Bluetooth</td><td>ไปที่ System Settings → Privacy &amp; Security → Bluetooth แล้วอนุญาตให้ Terminal/Python</td></tr>
+  </table>
+
+  <h3>10.5 เช็คลิสต์ก่อนส่งงาน</h3>
+  <table>
+    <tr><td>☐ เพิ่มส่วนขยาย Bluetooth ทั้งสองโปรเจกต์</td></tr>
+    <tr><td>☐ ตั้ง “No Pairing Required” ทั้งสองโปรเจกต์</td></tr>
+    <tr><td>☐ Alice แสดง “A”, Bob แสดง “B” เมื่อเปิดเครื่อง</td></tr>
+    <tr><td>☐ กด Connect แล้วทั้งสองบอร์ดแสดง ✓ และจุดบนเว็บเป็นสีเขียว</td></tr>
+    <tr><td>☐ กด Start แล้วเห็นตารางผลเดินทีละบิต และมีค่า QBER</td></tr>
+    <tr><td>☐ ลองเปิด Eve แล้วเห็น QBER สูงขึ้นและถูกตรวจจับ</td></tr>
+  </table>
+
+  <p style="margin-top:24px; text-align:center; color:#6b7689; font-size:13px;">
+    — จบคู่มือ — ขอให้สนุกกับการสร้างผลงาน 🔐<br/>
+    PQC Hybrid Pseudo-QKD Educational Demonstrator · WWA QI-Team Research
+  </p>
+</section>
+
+</body>
+</html>
