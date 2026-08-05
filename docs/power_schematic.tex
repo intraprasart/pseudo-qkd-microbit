@@ -1,0 +1,533 @@
+% ผังวงจรระบบจ่ายไฟ — ชุดสาธิต Pseudo-QKD
+% คอมไพล์: xelatex power_schematic.tex   (รัน 2 รอบเพื่อสารบัญ)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\setmainfont{TH Sarabun New}[Scale=1.35]
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage[american]{circuitikz}
+\usetikzlibrary{positioning,calc,fit,backgrounds,arrows.meta}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\definecolor{tipbg}{RGB}{232,244,255}
+\definecolor{warnbg}{RGB}{255,235,225}
+\definecolor{pwrcol}{RGB}{200,40,40}
+\definecolor{logcol}{RGB}{30,90,190}
+\definecolor{gndcol}{RGB}{60,60,60}
+\definecolor{boxfill}{RGB}{245,245,248}
+
+\newcommand{\warnbox}[1]{\par\noindent\colorbox{warnbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{ระวัง!} #1}}\par\medskip}
+\newcommand{\tipbox}[1]{\par\noindent\colorbox{tipbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{หมายเหตุ:} #1}}\par\medskip}
+
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\renewcommand{\contentsname}{สารบัญ}
+\renewcommand{\figurename}{รูปที่}
+\renewcommand{\tablename}{ตารางที่}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ผังวงจรระบบจ่ายไฟ — ชุดสาธิต Pseudo-QKD}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% สไตล์กล่องบล็อก
+\tikzset{
+  blk/.style={draw,thick,rounded corners=2pt,fill=boxfill,align=center,
+              inner sep=5pt,minimum height=10mm},
+  pwr/.style={pwrcol,line width=1.1pt},
+  log/.style={logcol,line width=0.7pt},
+  gnd/.style={gndcol,line width=0.7pt},
+  ar/.style={-{Latex[length=2.2mm]}},
+}
+
+\begin{document}
+
+\begin{center}
+{\Huge\textbf{ผังวงจรระบบจ่ายไฟ}}\\[6pt]
+{\LARGE ชุดสาธิตการเข้ารหัสควอนตัมเสมือน (Pseudo-QKD)}\\[8pt]
+{\large micro:bit + IOBIT V2.0 \quad·\quad L298N \quad·\quad GM25-370 พร้อม encoder}\\[4pt]
+{\large ตัดไฟมอเตอร์ด้วย MOSFET ฝั่งไฟบวก ควบคุมด้วยเฟิร์มแวร์}
+\end{center}
+\vspace{4mm}
+
+\tableofcontents
+\vspace{6mm}
+
+%=====================================================================
+\section{ภาพรวมระบบ}
+
+ระบบมีสองสถานีที่เหมือนกันทุกประการ (Alice และ Bob) แต่ละสถานีประกอบด้วย
+micro:bit เสียบบนบอร์ดขยาย IOBIT V2.0 หนึ่งชุด ไดรเวอร์มอเตอร์ L298N หนึ่งบอร์ด
+และมอเตอร์เกียร์ GM25-370 พร้อม encoder หนึ่งตัวสำหรับขับวงล้อโพลาไรเซอร์
+
+ไฟทั้งหมดมาจากแหล่งจ่าย 12\,V ชุดเดียว แล้วแยกเป็นสองกิ่ง
+
+\begin{itemize}
+  \item \textcolor{pwrcol}{\textbf{กิ่งกำลัง}} — 12\,V ผ่านสวิตช์ MOSFET เข้าไดรเวอร์ L298N และมอเตอร์
+  \item \textcolor{logcol}{\textbf{กิ่งลอจิก}} — 12\,V ลดเหลือ 5\,V ด้วยบั๊กคอนเวอร์เตอร์ เข้าพอร์ต USB ของ IOBIT
+        ซึ่งลดเหลือ 3.3\,V เลี้ยง micro:bit และ encoder ต่ออีกทอด
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.98, transform shape]
+
+% ---------- แถวบน: แหล่งจ่าย -> ฟิวส์ -> สวิตช์ ----------
+\node[blk,minimum width=26mm] (psu)   at (0,5.5)   {แหล่งจ่ายไฟ\\\textbf{12 V 5 A}};
+\node[blk,minimum width=14mm] (fuse)  at (3.3,5.5) {F1\\5 A};
+\node[blk,minimum width=20mm] (estop) at (6.1,5.5) {SW1\\e-stop};
+\coordinate (split) at (8.2,5.5);
+
+\draw[pwr,ar] (psu)  -- (fuse);
+\draw[pwr,ar] (fuse) -- (estop);
+\draw[pwr]    (estop) -- (split);
+\draw[fill=pwrcol,draw=pwrcol] (split) circle (2.2pt);
+
+% ---------- กิ่งกำลัง: บัสลงมาแล้วแยกซ้าย-ขวา ----------
+\draw[pwr] (split) -- (8.2,4.65) -- (1.6,4.65);
+
+\node[blk,minimum width=25mm] (qa) at (1.6,3.8) {สวิตช์ MOSFET\\\textbf{Alice}};
+\node[blk,minimum width=25mm] (la) at (1.6,2.2) {L298N\\\textbf{Alice}};
+\node[blk,minimum width=25mm] (ma) at (1.6,0.6) {GM25-370\\\textbf{Alice}};
+
+\node[blk,minimum width=25mm] (qb) at (5.4,3.8) {สวิตช์ MOSFET\\\textbf{Bob}};
+\node[blk,minimum width=25mm] (lb) at (5.4,2.2) {L298N\\\textbf{Bob}};
+\node[blk,minimum width=25mm] (mb2) at (5.4,0.6) {GM25-370\\\textbf{Bob}};
+
+\draw[pwr,ar] (1.6,4.65) -- (qa);
+\draw[pwr,ar] (5.4,4.65) -- (qb);
+\draw[fill=pwrcol,draw=pwrcol] (5.4,4.65) circle (2.2pt);
+\draw[pwr,ar] (qa) -- (la);   \draw[pwr,ar] (la) -- (ma);
+\draw[pwr,ar] (qb) -- (lb);   \draw[pwr,ar] (lb) -- (mb2);
+
+% ---------- กิ่งลอจิก ----------
+\node[blk,minimum width=30mm] (buck)  at (11.0,5.5) {บั๊กคอนเวอร์เตอร์\\12 V $\rightarrow$ \textbf{5.00 V}};
+\node[blk,minimum width=34mm] (iobit) at (11.0,3.8) {IOBIT V2.0 $\times$ 2\\{\small (ลดเหลือ 3.3 V ในตัว)}};
+\node[blk,minimum width=22mm] (mbit)  at (9.3,1.9)  {micro:bit\\$\times$ 2};
+\node[blk,minimum width=22mm] (enc)   at (12.7,1.9) {encoder\\$\times$ 2};
+
+\draw[log,ar] (split) -- (buck);
+\node[logcol,font=\small,anchor=south] at (8.75,5.62) {12 V};
+\draw[log,ar] (buck) -- (iobit);
+\node[logcol,font=\small,anchor=west] at (11.1,4.65) {5 V เข้าพอร์ต USB};
+\draw[log,ar] (iobit.south) ++(-1.0,0) -- ++(0,-0.85) -| (mbit.north);
+\draw[log,ar] (iobit.south) ++(1.0,0)  -- ++(0,-0.85) -| (enc.north);
+\node[logcol,font=\small,anchor=north] at (11.0,2.55) {3.3 V};
+
+% ---------- สัญญาณควบคุมเกต ----------
+\node[align=center,font=\small,anchor=north] at (3.5,-0.35)
+  {เกตของ MOSFET แต่ละตัวคุมด้วยขา \textbf{P13}\\ของ micro:bit ประจำสถานีนั้น (แยกอิสระจากกัน)};
+
+\end{tikzpicture}
+\caption{ผังระบบรวม เส้นหนาสีแดงคือกิ่งกำลัง 12 V เส้นบางสีน้ำเงินคือกิ่งลอจิก
+สองสถานีมีสวิตช์ MOSFET แยกกันคนละตัว จึงตัดไฟมอเตอร์ของตัวเองได้อิสระ}
+\end{figure}
+
+\warnbox{แหล่งจ่ายต้องเป็น \textbf{12\,V 5\,A} เป็นอย่างน้อย เพราะมอเตอร์สองตัวออกตัวพร้อมกัน
+กินกระแสพีคได้ถึงราว 4\,A ถ้าใช้ตัวเล็กกว่านี้ ราง 12\,V จะดิ่งจนบั๊กหลุดและ micro:bit
+รีเซ็ตกลางการทดลอง — อาการนี้วินิจฉัยยากมากเพราะดูเหมือนบั๊กในโปรแกรม}
+
+%=====================================================================
+\newpage
+\section{วงจรสวิตช์ MOSFET ตัดไฟมอเตอร์}
+
+นี่คือหัวใจของระบบจ่ายไฟ ทำหน้าที่ให้เฟิร์มแวร์ตัดไฟกำลังของมอเตอร์ได้ทั้งราง
+โดยไม่แตะภาคลอจิก ประกอบสถานีละหนึ่งชุด
+
+\subsection{ทำไมต้องเป็น P-channel ฝั่งไฟบวก}
+
+ทางที่ง่ายกว่าคือใช้ N-channel คั่นขากราวด์ เพราะขับเกตจาก 3.3\,V ได้ตรง ๆ
+แต่ \textbf{ทำแบบนั้นกับ L298N ไม่ได้} เพราะบอร์ดนี้ใช้ขากราวด์เดียวกัน
+ทั้งภาคลอจิกและภาคกำลัง เมื่อ MOSFET ยกกราวด์ลอยขึ้น ระดับแรงดันอ้างอิงของ
+ขา ENA/IN1/IN2 จะเลื่อนตามไปด้วย ทำให้ไดรเวอร์อ่านลอจิกผิดและทำงานมั่ว
+
+จึงต้องตัดที่สาย $+12$\,V แทน ซึ่งบังคับให้ใช้ P-channel และเนื่องจากเกตของมัน
+อ้างอิงกับ $+12$\,V ขา 3.3\,V ของ micro:bit จึงดึงเกตไม่ไหว ต้องมี MOSFET
+สัญญาณเล็กอีกตัวทำหน้าที่แปลงระดับแรงดันให้
+
+\subsection{ผังวงจร}
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[scale=1.05, transform shape, line width=0.8pt]
+
+% ---------- ราง +12 V ----------
+\draw[pwr] (-0.4,6.6) -- (8.6,6.6);
+\node[left,pwrcol] at (-0.45,6.6) {\textbf{+12 V}};
+\node[above,font=\small,pwrcol] at (1.0,6.68) {จาก SW1};
+
+% ---------- Q1 : P-channel ฝั่งไฟบวก (ซอร์สบน เดรนล่าง) ----------
+\draw (7.8,4.8) node[pmos](Q1){};
+\draw (Q1.source) -- (7.8,6.6);
+\draw (Q1.drain) -- (7.8,2.6) coordinate (VMS);
+\node[anchor=east,font=\small] at (7.62,5.5) {S};
+\node[anchor=east,font=\small] at (7.62,4.1) {D};
+\node[anchor=south,font=\small] at (6.85,4.9) {G};
+\node[anchor=west,align=left] at (8.15,5.15) {\textbf{Q1}\\[-1pt]{\small IRF4905}};
+
+% ---------- เส้นเกตของ Q1 ----------
+\coordinate (G1) at (4.6,4.8);
+\draw (Q1.gate) -- (G1);
+
+% ---------- R1 : เกตพูลอัพ ----------
+\draw (G1) to[R] (4.6,6.6);
+\node[anchor=east,align=right,font=\small] at (4.4,5.7) {$R_1$\\[-1pt]47\,k$\Omega$};
+
+% ---------- (เดิมเคยมี C2 คร่อม G-S ตรงนี้ — ตัดออกแล้ว) ----------
+
+% ---------- Q2 : ตัวแปลงระดับแรงดัน (เดรนบน ซอร์สล่าง) ----------
+\draw (4.6,2.4) node[nmos](Q2){};
+\draw (Q2.drain) -- (G1);
+\draw (Q2.source) -- (4.6,0.7);
+\node[anchor=east,font=\small] at (4.42,3.05) {D};
+\node[anchor=east,font=\small] at (4.42,1.75) {S};
+\node[anchor=south,font=\small] at (3.65,2.5) {G};
+\node[anchor=west,align=left] at (5.0,2.75) {\textbf{Q2}\\[-1pt]{\small 2N7000}};
+
+% ---------- R2 : เกตซีรีส์ จาก P13 ----------
+\coordinate (G2) at (2.9,2.4);
+\draw (Q2.gate) -- (G2);
+\draw (1.0,2.4) to[R] (G2);
+\node[anchor=south,align=center,font=\small] at (1.95,2.62) {$R_2$\ 1\,k$\Omega$};
+\node[anchor=east,logcol] at (0.9,2.4) {\textbf{P13}};
+\node[anchor=east,font=\small] at (0.9,2.0) {(micro:bit)};
+
+% ---------- R3 : เกตพูลดาวน์ (ห้ามละ) ----------
+\draw (G2) to[R] (2.9,0.7);
+\node[anchor=west,align=left,font=\small] at (3.05,1.55) {$R_3$\\[-1pt]100\,k$\Omega$};
+
+% ---------- C1 : บัลก์คาปาซิเตอร์ ต้องอยู่หลัง MOSFET ----------
+\draw (VMS) to[eC] (7.8,0.7);
+\node[anchor=east,align=right,font=\small] at (7.55,1.65) {$C_1$\\[-1pt]1000\,$\mu$F\\[-1pt]25 V};
+
+% ---------- ออกไปยัง L298N ----------
+\draw[pwr] (VMS) -- (10.4,2.6);
+\node[anchor=west,pwrcol,align=left] at (10.5,2.6) {\textbf{VMS}\\[-1pt]ของ L298N};
+
+% ---------- กราวด์ ----------
+\draw[gnd] (1.6,0.7) -- (10.4,0.7);
+\draw (1.6,0.7) node[ground]{};
+\node[anchor=west,align=left,font=\small] at (10.5,0.7) {กราวด์ลอจิก\\[-1pt](ไป star ground)};
+
+% ---------- จุดต่อ ----------
+\foreach \p in {(4.6,6.6),(7.8,6.6),(4.6,4.8),(5.9,4.8),
+                (2.9,2.4),(7.8,2.6),(2.9,0.7),(4.6,0.7),(7.8,0.7)}
+  {\draw[fill=black] \p circle (2.1pt);}
+
+\end{circuitikz}
+\caption{วงจรสวิตช์ MOSFET ฝั่งไฟบวก (ต่อสถานีละหนึ่งชุด)
+เดิมเคยมี $C_2$ 100 nF คร่อมขา G-S เพื่อหน่วงการเปิด แต่ตัดออกแล้ว เพราะคาปาซิเตอร์
+ตำแหน่งนั้นหน่วง dVds/dt ไม่ได้ ตัวที่รับกระแสกระชากจริงคือ $C_4$ 100 $\mu$F บนราง +12V\_FUSED}
+\end{figure}
+
+\subsection{ตารางความจริงของวงจร}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{สถานะ P13} & \textbf{Q2} & \textbf{แรงดันเกต Q1} & \textbf{$V_{GS}$ ของ Q1} & \textbf{Q1} & \textbf{มอเตอร์} \\
+\midrule
+1 (สั่งจ่ายไฟ)              & นำ  & 0 V ($\approx$ กราวด์) & $-12$ V & นำ  & มีไฟ \\
+0 (สั่งตัดไฟ)               & ตัด & $+12$ V (ผ่าน $R_1$)   & 0 V     & ตัด & ไม่มีไฟ \\
+ลอย (ขณะบอร์ดกำลังบูต)      & ตัด (ด้วย $R_3$) & $+12$ V & 0 V     & ตัด & ไม่มีไฟ \\
+\bottomrule
+\end{tabular}
+\caption{วงจรเป็นแบบ active HIGH และสถานะ ``ตัดไฟ'' คือสถานะธรรมชาติของวงจร}
+\end{table}
+
+\warnbox{$R_3$ 100\,k$\Omega$ \textbf{ห้ามละเด็ดขาด} ในช่วงที่ micro:bit บูตหรือรีเซ็ต
+ขา P13 จะกลายเป็นอินพุตลอย ถ้าไม่มี $R_3$ ถือเกตของ Q2 ไว้ที่กราวด์
+มอเตอร์อาจได้รับไฟตอนบอร์ดยังไม่พร้อม ปัญหานี้แก้ด้วยซอฟต์แวร์ไม่ได้
+เพราะช่วงที่ยังไม่รันโค้ดคือช่วงที่มีปัญหาพอดี}
+
+\tipbox{$C_1$ ต้องอยู่ \textbf{หลัง} MOSFET เสมอ (ฝั่งเดียวกับ L298N) เพื่อรับพลังงาน
+เหนี่ยวนำจากมอเตอร์ตอนตัดไฟ ผลข้างเคียงคือตอนเปิดจะมีกระแสกระชากไปชาร์จ $C_1$
+ตัวที่รับกระแสนั้นคือ $C_4$ 100 $\mu$F บนราง +12V\_FUSED ซึ่งพยุงบั๊กไม่ให้หลุด
+รายละเอียดฉบับล่าสุดอยู่ใน \texttt{docs/carrier\_pcb\_manual.pdf}}
+
+\subsection{ข้อจำกัดด้านความปลอดภัยที่ต้องเข้าใจ}
+
+หน้าสัมผัสรีเลย์เมื่อเสียมักค้างที่สภาพ ``เปิดวงจร'' แต่
+\textbf{MOSFET เมื่อเสียมักช็อตถาวร} คือมอเตอร์จะมีไฟตลอดเวลาโดยสั่งตัดไม่ได้
+
+MOSFET ในระบบนี้จึงมีหน้าที่ให้เฟิร์มแวร์จัดการไฟ (พักระบบ ตัดไฟเมื่อตรวจพบว่า
+มอเตอร์สตอล) \textbf{ไม่ใช่อุปกรณ์หยุดฉุกเฉิน} จึงต้องมี SW1 เป็นสวิตช์กลไก
+คั่นสาย $+12$\,V ไว้เสมอ ซึ่งกดแล้วตัดไฟโดยไม่พึ่งสารกึ่งตัวนำและไม่พึ่งเฟิร์มแวร์
+
+%=====================================================================
+\section{วงจรไดรเวอร์มอเตอร์และการต่อ encoder}
+
+\subsection{ฝั่งกำลัง — L298N กับมอเตอร์}
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[scale=1.1, transform shape, line width=0.8pt]
+
+% กล่อง L298N
+\draw[thick,rounded corners=2pt,fill=boxfill] (0,0) rectangle (4.6,4.2);
+\node[font=\large\bfseries] at (2.3,3.7) {L298N};
+\node[font=\small] at (2.3,3.2) {ช่อง A};
+
+% ขาอินพุตซ้าย
+\node[right,font=\small] at (0.15,2.5) {ENA};
+\node[right,font=\small] at (0.15,1.9) {IN1};
+\node[right,font=\small] at (0.15,1.3) {IN2};
+\node[right,font=\small] at (0.15,0.45) {GND};
+
+\draw (0,2.5) -- (-2.4,2.5) node[left,logcol]{\textbf{P1} (PWM)};
+\draw (0,1.9) -- (-2.4,1.9) node[left,logcol]{\textbf{P2}};
+\draw (0,1.3) -- (-2.4,1.3) node[left,logcol]{\textbf{P12}};
+\draw (0,0.45) -- (-2.4,0.45) node[left]{กราวด์กำลัง};
+
+% ขาไฟเข้าบน
+\node[anchor=east,font=\small] at (1.3,4.62) {VMS};
+\draw[pwr] (1.4,4.2) -- (1.4,5.2) node[above,align=center,pwrcol]{\textbf{+12 V}\\จาก Q1};
+
+% ขาเอาต์พุตขวา
+\node[left,font=\small] at (4.45,2.5) {OUT1};
+\node[left,font=\small] at (4.45,1.3) {OUT2};
+
+\draw (4.6,2.5) -- (6.2,2.5);
+\draw (4.6,1.3) -- (6.2,1.3);
+
+% มอเตอร์
+\draw (6.2,2.5) to[C,l_={$C_3$\ 100n}] (6.2,1.3);
+\draw (6.2,2.5) -- (7.4,2.5);
+\draw (6.2,1.3) -- (7.4,1.3);
+\draw[thick,rounded corners=2pt,fill=boxfill] (7.3,0.9) rectangle (10.9,2.9);
+\node[align=center] at (9.1,2.2) {\textbf{GM25-370}};
+\node[align=center,font=\footnotesize] at (9.1,1.5) {มอเตอร์ + เกียร์ทด 1:34};
+
+\draw[fill=black] (6.2,2.5) circle (2pt);
+\draw[fill=black] (6.2,1.3) circle (2pt);
+
+% หมายเหตุจัมเปอร์
+\node[align=left,font=\small,anchor=north west] at (-2.4,-0.3)
+  {ถอดจัมเปอร์ ENA ออกจากบอร์ด L298N ก่อนใช้งาน\\
+   มิฉะนั้นบอร์ดจะล็อกความเร็วเต็มและ PWM ไม่มีผล};
+
+\end{circuitikz}
+\caption{การต่อ L298N ช่อง A กับมอเตอร์ ($C_3$ ลดสัญญาณรบกวนที่กวน encoder)}
+\end{figure}
+
+\subsection{ฝั่งสัญญาณ — encoder กับ micro:bit}
+
+มอเตอร์รุ่นนี้มีสายหกเส้น สองเส้นหนาคือไฟมอเตอร์ อีกสี่เส้นเล็กวิ่งเข้าบอร์ด
+encoder ท้ายมอเตอร์ สีสายเปลี่ยนไปตามล็อตผลิต ให้ยึดตามสกรีนบนบอร์ดเล็กนั้น
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0, transform shape, line width=0.8pt]
+
+% ---------- บอร์ด IOBIT ----------
+\draw[thick,rounded corners=2pt,fill=boxfill] (0,0.4) rectangle (4.6,5.6);
+\node[font=\large\bfseries] at (2.3,5.05) {IOBIT V2.0};
+\node[font=\small] at (2.3,4.6) {(micro:bit เสียบอยู่ด้านบน)};
+
+\node[anchor=west,font=\small] at (0.25,3.9) {แถว \textbf{3.3 V}};
+\node[anchor=west,font=\small] at (0.25,3.1) {GND};
+\node[anchor=west,font=\small] at (0.25,2.3) {\textbf{P8}};
+\node[anchor=west,font=\small] at (0.25,1.5) {\textbf{P16}};
+\node[anchor=west,font=\footnotesize,pwrcol] at (0.25,0.8) {แถว 5 V (ห้ามใช้กับ encoder)};
+
+% ---------- บอร์ด encoder ----------
+\draw[thick,rounded corners=2pt,fill=boxfill] (9.6,1.0) rectangle (12.4,4.4);
+\node[align=center,font=\bfseries] at (11.0,3.7) {บอร์ด};
+\node[align=center,font=\bfseries] at (11.0,3.25) {encoder};
+\node[align=center,font=\small] at (11.0,2.5) {11 PPR};
+\node[align=center,font=\small] at (11.0,2.0) {ท้ายมอเตอร์};
+
+% ---------- สายสัญญาณสี่เส้น ----------
+\foreach \y/\lab in {3.9/{Hall VCC \textbf{(3.3 V)}}, 3.1/{Hall GND},
+                     2.3/{Hall A — ช่องสัญญาณ 1}, 1.5/{Hall B — ช่องสัญญาณ 2}}{
+  \draw (4.6,\y) -- (9.6,\y);
+  \node[anchor=south,font=\small] at (7.1,\y+0.07) {\lab};
+}
+
+% ---------- ทิศทางสัญญาณ ----------
+\draw[logcol,-{Latex[length=2.4mm]}] (8.6,0.75) -- (5.6,0.75);
+\node[anchor=north,font=\small,logcol,align=center] at (7.1,0.62)
+  {สัญญาณวิ่งทางเดียว: encoder เป็นเซนเซอร์\\สายทั้งสี่เส้นเป็นอินพุตเข้า micro:bit};
+
+\end{tikzpicture}
+\caption{การต่อ encoder เข้าคอนเนกเตอร์สามขาของ IOBIT}
+\end{figure}
+
+\warnbox{IOBIT มีคอนเนกเตอร์ทั้งแถว 3.3\,V และแถว 5\,V แยกกันด้วยสกรีนบนบอร์ดเท่านั้น
+ถ้าเผลอเสียบ encoder ลงแถว 5\,V สัญญาณ Hall จะกลายเป็น 5\,V ย้อนเข้าขา micro:bit
+ซึ่งเกินสเปกสูงสุด 3.6\,V ของชิป nRF — ตรวจสกรีนทุกครั้งก่อนเสียบ}
+
+%=====================================================================
+\section{ผังกราวด์แบบ star}
+
+กระแสมอเตอร์ระดับแอมป์ต้องไม่ไหลผ่านสายกราวด์เส้นเดียวกับ encoder
+เพราะแรงดันตกในสายจะกวนสัญญาณจน pulse หายหรือนับเกิน แล้วมุมวงล้อจะเพี้ยนสะสม
+โดยไม่มีอะไรฟ้อง ทุกเส้นต้องเดินกลับมารวมที่จุดเดียวคือขั้วลบของแหล่งจ่าย
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[line width=0.8pt]
+
+% จุด star
+\draw[fill=black] (0,0) circle (3.2pt);
+\node[below=3mm,align=center] at (0,0) {\textbf{STAR GROUND}\\ขั้วลบของแหล่งจ่าย 12 V};
+
+% ขากำลัง
+\draw[pwr] (0,0) -- (3.6,2.2) node[right,align=left,pwrcol]{\textbf{กราวด์กำลัง} สาย 18 AWG\\L298N ของ Alice};
+\draw[pwr] (0,0) -- (3.6,0.9) node[right,align=left,pwrcol]{\textbf{กราวด์กำลัง} สาย 18 AWG\\L298N ของ Bob};
+
+% ขาลอจิก
+\draw[log] (0,0) -- (3.6,-0.9) node[right,align=left,logcol]{\textbf{กราวด์ลอจิก} สาย 22 AWG\\บั๊กคอนเวอร์เตอร์ $\rightarrow$ IOBIT ทั้งสอง};
+\draw[log] (0,0) -- (3.6,-2.2) node[right,align=left,logcol]{\textbf{กราวด์ลอจิก} สาย 22 AWG\\ซอร์สของ Q2 ทั้งสองสถานี};
+
+\end{tikzpicture}
+\caption{ผังกราวด์ ห้ามต่อพ่วงกันเป็นลูกโซ่ ต้องแยกเส้นจากจุด star โดยตรง}
+\end{figure}
+
+\tipbox{ความต่างศักย์ระหว่างกราวด์สองกลุ่มขณะโหลดเต็มอยู่ราว 100\,mV
+ซึ่งไม่กระทบการทำงาน เพราะขา IN ของ L298N ต้องการแรงดันอย่างน้อย 2.3\,V
+ส่วน micro:bit จ่ายให้ 3.3\,V จึงยังเหลือขอบเขตความปลอดภัยราว 1\,V\\[3pt]
+สังเกตว่าซอร์สของ Q2 ต่อกับ \textbf{กราวด์ลอจิก} ไม่ใช่กราวด์กำลัง
+เพราะเกตของมันอ้างอิงกับกราวด์เดียวกับ micro:bit}
+
+%=====================================================================
+\section{รายการอุปกรณ์}
+
+\subsection{ส่วนกลาง (ใช้ร่วมกันทั้งระบบ)}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{รหัส} & \textbf{อุปกรณ์} & \textbf{จำนวน} & \textbf{หมายเหตุ} \\
+\midrule
+--   & แหล่งจ่ายไฟ 12 V 5 A (60 W)      & 1 & กระแสพีคตอนมอเตอร์สองตัวออกตัวราว 4 A \\
+F1   & ฟิวส์ 5x20 มม.\ \textbf{T2A} + คลิป & 1 & ต่ออนุกรมสายบวกก่อนเข้าทุกอย่าง \\
+SW1  & สวิตช์กลไก / ปุ่ม e-stop         & 1 & ทนกระแสอย่างน้อย 5 A \\
+--   & บั๊กคอนเวอร์เตอร์ LM2596 หรือ MP1584 & 1 & ปรับได้ ตั้งเป็น 5.00 V \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ต่อสถานี (ต้องมีสองชุด)}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{รหัส} & \textbf{อุปกรณ์} & \textbf{จำนวน} & \textbf{หมายเหตุ} \\
+\midrule
+Q1 & IRF4905 (P-ch 55 V 74 A, $R_{DS(on)}$ 20 m$\Omega$) & 1 & ใช้ IRF9540N แทนได้ถ้าหาง่ายกว่า \\
+Q2 & \textbf{2N7000 หรือ BS170 (TO-92)}      & 1 & ห้ามใช้ 2N7002 ซึ่งเป็น SOT-23 \\
+$R_1$ & ตัวต้านทาน 47 k$\Omega$             & 1 & เกต Q1 $\rightarrow$ $+12$ V \\
+$R_2$ & ตัวต้านทาน 1 k$\Omega$              & 1 & P13 $\rightarrow$ เกต Q2 \\
+$R_3$ & ตัวต้านทาน 100 k$\Omega$            & 1 & เกต Q2 $\rightarrow$ กราวด์ \textbf{(ห้ามละ)} \\
+$C_1$ & อิเล็กโทรไลต์ 1000 $\mu$F 25 V      & 1 & คร่อม VMS ของ L298N ให้ใกล้ที่สุด \\
+$R_{12}$ & ตัวต้านทาน 10 k$\Omega$          & 1 & คายประจุ VMS ให้การวัดแน่นอน \\
+$C_3$ & เซรามิก 100 nF                      & 1 & คร่อมขั้วมอเตอร์ \\
+-- & บอร์ด L298N พร้อมฮีตซิงก์              & 1 & ถอดจัมเปอร์ ENA ก่อนใช้ \\
+-- & micro:bit + IOBIT V2.0                 & 1 & \\
+-- & GM25-370 พร้อม encoder                 & 1 & 11 PPR, เกียร์ทด 1:34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{การระบายความร้อน}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{อุปกรณ์} & \textbf{เงื่อนไข} & \textbf{กำลังสูญเสีย} & \textbf{ฮีตซิงก์} \\
+\midrule
+IRF4905  & 2 A          & $0.020 \times 2^2 = 0.08$ W & ไม่ต้อง \\
+IRF9540N & 2 A          & $0.117 \times 2^2 = 0.47$ W & ไม่ต้อง (TO-220 เปล่ารับไหว) \\
+L298N    & 2 A ต่อช่อง  & แรงดันตก $\approx 2$ V $\times$ 2 A $= 4$ W & \textbf{จำเป็น} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\tipbox{L298N เป็นบริดจ์ทรานซิสเตอร์ไบโพลาร์ที่มีแรงดันตกราว 2 V
+จ่ายไฟเข้า 12 V จึงเหลือถึงมอเตอร์จริงราว 10 V ความเร็วและแรงบิดจะหายไปส่วนหนึ่ง
+ซึ่งเป็นลักษณะปกติของชิปตัวนี้ ไม่ใช่ความผิดพลาดในการต่อวงจร}
+
+%=====================================================================
+\newpage
+\section{ลำดับการจ่ายไฟและจุดทดสอบ}
+
+\subsection{ลำดับการเปิด}
+
+\begin{enumerate}
+  \item เปิดแหล่งจ่าย ราง 12 V มีไฟผ่าน F1 และ SW1
+  \item บั๊กจ่าย 5 V เข้า IOBIT ทั้งสองบอร์ด แล้ว micro:bit บูต
+  \item ระหว่างบูต ขา P13 ยังลอย $R_3$ ถือ Q2 ให้ตัด \textbf{มอเตอร์ยังไม่มีไฟ}
+  \item เฟิร์มแวร์บรรทัดแรกสั่ง \texttt{motorPwrWrite(false)} ย้ำสถานะอีกชั้น
+  \item กดปุ่ม A บน micro:bit จึงเรียก \texttt{motorPowerOn()} $\rightarrow$ Q1 นำ
+        $\rightarrow$ $C_1$ ชาร์จ $\rightarrow$ รอ 100 ms $\rightarrow$ เริ่มหาศูนย์
+\end{enumerate}
+
+\subsection{ลำดับการปิด}
+
+\begin{enumerate}
+  \item กด A+B พร้อมกัน (เบรกมอเตอร์แล้วตัดไฟกำลัง) หรือกด SW1
+  \item ปิดแหล่งจ่าย
+\end{enumerate}
+
+\subsection{จุดทดสอบก่อนใช้งานครั้งแรก}
+
+ทำตามลำดับนี้ อย่าข้ามข้อใด
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{0.7cm}p{7.6cm}p{3.2cm}p{3.6cm}@{}}
+\toprule
+\textbf{ข้อ} & \textbf{การทดสอบ} & \textbf{ค่าที่ต้องได้} & \textbf{ถ้าไม่ตรง} \\
+\midrule
+1 & วัดขาออกของบั๊กด้วยมัลติมิเตอร์ \textbf{ก่อนต่อ IOBIT} & 5.00 V & ปรับสกรูจนได้ก่อนต่อ \\
+2 & ยังไม่ต่อมอเตอร์ เปิดระบบ วัดที่ขา VMS ของ L298N ขณะยังไม่กดปุ่ม A & \textbf{0 V} & ตรวจ $R_3$ ว่าต่อจริง \\
+3 & กดปุ่ม A แล้ววัด VMS ซ้ำ & $\approx 12$ V & ตรวจ $R_1$, $R_2$ และขั้ว Q1 \\
+4 & ปิดระบบ ต่อมอเตอร์ทีละตัว แล้วทดสอบหมุน & หมุนได้ทั้งสองทิศ & ตรวจจัมเปอร์ ENA \\
+5 & หมุนเพลามอเตอร์ด้วยมือ อ่านค่า encoder & ตัวเลขเดินขึ้น & ตรวจว่าเสียบแถว 3.3 V \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\warnbox{ข้อ 1 สำคัญมาก โมดูล LM2596 มาจากโรงงานโดยตั้งค่าแรงดันไว้ไม่แน่นอน
+บางตัวปล่อยออกมาเกือบเท่าไฟขาเข้า ถ้าเสียบเข้าพอร์ต USB ของ IOBIT ทันทีโดยไม่วัด
+เท่ากับป้อน 12 V เข้าระบบลอจิกทั้งชุด}
+
+\subsection{ตารางอาการเสียที่พบบ่อย}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{7.4cm}p{8.2cm}@{}}
+\toprule
+\textbf{อาการ} & \textbf{สาเหตุที่พบบ่อยที่สุด} \\
+\midrule
+micro:bit รีเซ็ตตอนมอเตอร์ออกตัว        & แหล่งจ่ายกระแสไม่พอ หรือไม่ได้ใส่ $C_1$ \\
+ตำแหน่งวงล้อเพี้ยนสะสมเรื่อย ๆ           & กราวด์ไม่ได้แยกแบบ star หรือไม่ได้ใส่ $C_3$ \\
+PWM ไม่มีผล มอเตอร์วิ่งเต็มอย่างเดียว    & ลืมถอดจัมเปอร์ ENA บนบอร์ด L298N \\
+สั่งหมุนแล้วไม่ขยับเลย                   & ยังไม่ได้กดปุ่ม A จึงยังไม่จ่ายไฟกำลัง \\
+มีเสียงหวีดตลอดเวลา                     & สวิตช์บัซเซอร์บน IOBIT เปิดค้างอยู่ \\
+มอเตอร์มีไฟตั้งแต่เปิดเครื่อง            & ลืมใส่ $R_3$ หรือ $R_3$ หลุด \\
+Q1 ร้อนผิดปกติ                          & ต่อขา D กับ S สลับกัน (กระแสไหลผ่านไดโอดในตัว) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vfill
+\begin{center}\small
+เอกสารประกอบ: \texttt{docs/power\_design.md} · เฟิร์มแวร์: \texttt{firmware/motor\_gm25370\_microbit.js}
+\end{center}
+
+\end{document}

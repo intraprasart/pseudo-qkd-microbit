@@ -1,0 +1,1226 @@
+{
+ "board": [
+  120.0,
+  100.0
+ ],
+ "bays": {
+  "L298N bay": [
+   2.0,
+   47.0,
+   52.0,
+   97.0
+  ],
+  "LM2596 bay": [
+   58.5,
+   46.0,
+   85.0,
+   98.8
+  ]
+ },
+ "parts": [
+  {
+   "ref": "J3",
+   "part": "KF301 5.08mm 2P - GM25-370 MOTOR OUT",
+   "cy": [
+    2.4,
+    0.8,
+    14.6,
+    10.3
+   ],
+   "pads": {
+    "1_MOT_A": [
+     5.5,
+     5.0
+    ],
+    "2_MOT_B": [
+     10.58,
+     5.0
+    ]
+   },
+   "island": "POWER",
+   "note": "Wire mouth faces SOUTH. Same two nets as J4 - swapping them is harmless.",
+   "height": 10.0
+  },
+  {
+   "ref": "C3",
+   "part": "100nF ceramic disc - motor snubber, right at J3",
+   "cy": [
+    2.4,
+    12.0,
+    10.4,
+    17.0
+   ],
+   "pads": {
+    "1_MOT_A": [
+     3.9,
+     14.5
+    ],
+    "2_MOT_B": [
+     8.98,
+     14.5
+    ]
+   },
+   "island": "POWER",
+   "note": "",
+   "height": 6.0
+  },
+  {
+   "ref": "J1",
+   "part": "KF301 5.08mm 2P - 12V INPUT",
+   "cy": [
+    18.4,
+    0.8,
+    30.6,
+    10.3
+   ],
+   "pads": {
+    "1_+12V_RAW": [
+     21.5,
+     5.0
+    ],
+    "2_PGND_IN": [
+     26.58,
+     5.0
+    ]
+   },
+   "island": "POWER",
+   "note": "Wire mouth faces SOUTH. RED to pin 1, BLACK to pin 2.",
+   "height": 10.0
+  },
+  {
+   "ref": "F1",
+   "part": "5x20mm open fuse clips (2x) - T2A slow-blow",
+   "cy": [
+    32.0,
+    1.0,
+    60.0,
+    9.0
+   ],
+   "pads": {
+    "A_+12V_RAW": [
+     35.2,
+     5.0
+    ],
+    "B_+12V_FUSED": [
+     56.8,
+     5.0
+    ]
+   },
+   "island": "POWER",
+   "note": "Clip centres 21.6mm, NOT 20.0 - the jaws sit inboard of the mounting pin. T2A: motor stall (1.1x In) never opens it, a reverse fault (2.9x In) opens in <3s which D1 survives. Confirm the span against the purchased clip drawing.",
+   "height": 9.0
+  },
+  {
+   "ref": "D1",
+   "part": "1N5404 crowbar (cathode to +12V_FUSED)",
+   "cy": [
+    34.0,
+    12.0,
+    46.5,
+    17.0
+   ],
+   "pads": {
+    "K_+12V_FUSED": [
+     35.5,
+     14.5
+    ],
+    "A_PGND": [
+     45.66,
+     14.5
+    ]
+   },
+   "island": "POWER",
+   "note": "DOWNSTREAM of F1 so a reversed supply drives fault current THROUGH the fuse.",
+   "height": 5.0
+  },
+  {
+   "ref": "J2",
+   "part": "KF301 5.08mm 2P - E-STOP loop",
+   "cy": [
+    61.4,
+    0.8,
+    73.6,
+    10.3
+   ],
+   "pads": {
+    "1_+12V_FUSED": [
+     64.5,
+     5.0
+    ],
+    "2_+12V_SW": [
+     69.58,
+     5.0
+    ]
+   },
+   "island": "POWER",
+   "note": "FIT A SHORT WIRE LINK HERE IF NO E-STOP IS USED, or nothing will run.",
+   "height": 10.0
+  },
+  {
+   "ref": "Q1",
+   "part": "IRF4905 P-channel MOSFET, TO-220 vertical",
+   "cy": [
+    18.0,
+    19.0,
+    29.0,
+    26.5
+   ],
+   "pads": {
+    "1_G": [
+     20.0,
+     21.5
+    ],
+    "2_D_VMS": [
+     22.54,
+     21.5
+    ],
+    "3_S_+12V_SW": [
+     25.08,
+     21.5
+    ]
+   },
+   "island": "POWER",
+   "note": "Tab = drain = VMS and is LIVE. Do not bolt it to a grounded chassis.",
+   "height": 16.0
+  },
+  {
+   "ref": "C1",
+   "part": "1000uF 25V radial - VMS bulk. Its (-) pad IS the star tie point.",
+   "cy": [
+    32.0,
+    18.0,
+    46.0,
+    32.0
+   ],
+   "pads": {
+    "+_VMS": [
+     36.5,
+     25.0
+    ],
+    "-_STAR": [
+     41.5,
+     25.0
+    ]
+   },
+   "island": "POWER",
+   "note": "MUST sit downstream of Q1 so it absorbs the motor inductive kick at cut-off.",
+   "height": 20.0
+  },
+  {
+   "ref": "U1",
+   "part": "L7805CV +5V regulator, TO-220 vertical - L298N VSS only",
+   "cy": [
+    49.0,
+    19.0,
+    60.0,
+    26.5
+   ],
+   "pads": {
+    "1_IN": [
+     51.0,
+     21.5
+    ],
+    "2_GND": [
+     53.54,
+     21.5
+    ],
+    "3_OUT_5V_L": [
+     56.08,
+     21.5
+    ]
+   },
+   "island": "POWER",
+   "note": "Fed from +12V_FUSED (pre-Q1) so L298N logic stays alive when Q1 cuts VMS.",
+   "height": 16.0
+  },
+  {
+   "ref": "C4",
+   "part": "100uF 25V radial - U1 input AND the bulk on +12V_FUSED",
+   "cy": [
+    48.5,
+    27.5,
+    55.5,
+    34.5
+   ],
+   "pads": {
+    "1_+12V_FUSED": [
+     50.5,
+     31.0
+    ],
+    "2_GND": [
+     53.0,
+     31.0
+    ]
+   },
+   "island": "POWER",
+   "note": "One part, three jobs: L78 input cap, the bulk that holds the buck above dropout during C1 inrush, and the damper for PSU cable inductance.",
+   "height": 12.0
+  },
+  {
+   "ref": "C5",
+   "part": "100uF 25V radial - U1 output (same part as C4)",
+   "cy": [
+    63.0,
+    18.5,
+    71.5,
+    27.0
+   ],
+   "pads": {
+    "+": [
+     66.0,
+     23.0
+    ],
+    "-": [
+     68.5,
+     23.0
+    ]
+   },
+   "island": "POWER",
+   "note": "Route C5(-) straight to U1 pin 2, <=16mm, not through the pour.",
+   "height": 12.0
+  },
+  {
+   "ref": "TP0",
+   "part": "TEST POINT - 0V, 10mm tinned-wire post in a 1.3mm hole",
+   "cy": [
+    42.5,
+    33.0,
+    45.5,
+    36.0
+   ],
+   "pads": {
+    "1": [
+     44.0,
+     34.5
+    ]
+   },
+   "island": "POWER",
+   "note": "A POST, not a pad - a crocodile clip can grip it from any direction. Silkscreen: \"0 V - CLIP BLACK LEAD\".",
+   "height": 12.0
+  },
+  {
+   "ref": "TP1",
+   "part": "TEST POINT - +12V_SW (after e-stop, before Q1)",
+   "cy": [
+    63.0,
+    30.0,
+    67.0,
+    34.0
+   ],
+   "pads": {
+    "1": [
+     65.0,
+     32.0
+    ]
+   },
+   "island": "POWER",
+   "note": "",
+   "height": 3.0
+  },
+  {
+   "ref": "TP2",
+   "part": "TEST POINT - VMS (after Q1) - THE commissioning probe",
+   "cy": [
+    70.0,
+    30.0,
+    74.0,
+    34.0
+   ],
+   "pads": {
+    "1": [
+     72.0,
+     32.0
+    ]
+   },
+   "island": "POWER",
+   "note": "Must read 0V before button A is pressed, and ~12V after.",
+   "height": 3.0
+  },
+  {
+   "ref": "TP3",
+   "part": "TEST POINT - 5V_L (L7805 output = L298N VSS)",
+   "cy": [
+    74.0,
+    19.0,
+    78.0,
+    23.0
+   ],
+   "pads": {
+    "1": [
+     76.0,
+     21.0
+    ]
+   },
+   "island": "POWER",
+   "note": "",
+   "height": 3.0
+  },
+  {
+   "ref": "R1",
+   "part": "47k 1/4W - Q1 gate pull-up to +12V_SW (the fail-safe OFF path)",
+   "cy": [
+    82.0,
+    3.0,
+    94.0,
+    7.0
+   ],
+   "pads": {
+    "1_GATE": [
+     83.0,
+     5.0
+    ],
+    "2_+12V_SW": [
+     93.16,
+     5.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "Whenever Q2 is off this resistor holds Q1 off. Never omit. 47k not 10k so even a worst-case 2N7000 (Vgs(th) 3.0V) saturates: Q2 sinks 0.25mA, Vgs(Q1) = -10.8V.",
+   "height": 4.0
+  },
+  {
+   "ref": "R12",
+   "part": "10k 1/4W - VMS bleed to GND",
+   "cy": [
+    82.0,
+    8.5,
+    94.0,
+    13.5
+   ],
+   "pads": {
+    "1_VMS": [
+     83.0,
+     11.0
+    ],
+    "2_GND": [
+     93.16,
+     11.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "Without it VMS floats on leakage with Q1 off and C1 stays charged between runs, so the commissioning step \"TP2 must read 0V\" is not deterministic. tau = 10s.",
+   "height": 4.0
+  },
+  {
+   "ref": "R4",
+   "part": "1k 1/4W - Q2 drain to Q1 gate",
+   "cy": [
+    82.0,
+    16.0,
+    94.0,
+    20.0
+   ],
+   "pads": {
+    "1_Q2D": [
+     83.0,
+     18.0
+    ],
+    "2_GATE": [
+     93.16,
+     18.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "Q2",
+   "part": "2N7000 or BS170 N-channel, TO-92, leads formed to 2.54mm",
+   "cy": [
+    83.0,
+    22.0,
+    92.0,
+    27.0
+   ],
+   "pads": {
+    "1_S_LGND": [
+     84.0,
+     24.0
+    ],
+    "2_G": [
+     86.54,
+     24.0
+    ],
+    "3_D": [
+     89.08,
+     24.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "Pads MUST be 2.54mm apart: at the TO-92 native 1.27mm the 1.6mm pads overlap by 0.33mm, which is a gate-drain short in copper that latches Q1 hard on. Source goes to logic ground so Vgs is referenced to the micro:bit.",
+   "height": 5.0
+  },
+  {
+   "ref": "R2",
+   "part": "1k 1/4W - P13 to Q2 gate",
+   "cy": [
+    97.0,
+    22.0,
+    109.0,
+    26.0
+   ],
+   "pads": {
+    "1_Q2G": [
+     98.0,
+     24.0
+    ],
+    "2_P13": [
+     108.16,
+     24.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "R3",
+   "part": "100k 1/4W - Q2 gate to LGND   *** THE FAIL-SAFE RESISTOR ***",
+   "cy": [
+    97.0,
+    28.0,
+    109.0,
+    32.0
+   ],
+   "pads": {
+    "1_Q2G": [
+     98.0,
+     30.0
+    ],
+    "2_LGND": [
+     108.16,
+     30.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "Holds the motor OFF while micro:bit boots and P13 floats. Double-box on silk.",
+   "height": 4.0
+  },
+  {
+   "ref": "R5",
+   "part": "1k 1/4W - series in ENA (P1)",
+   "cy": [
+    82.0,
+    29.0,
+    94.0,
+    33.0
+   ],
+   "pads": {
+    "1_P1": [
+     83.0,
+     31.0
+    ],
+    "2_ENA": [
+     93.16,
+     31.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "1k not 220R: with the module enable shunt fitted and P1 driven LOW, 220R passes 22.7mA against the nRF52833 +/-15mA per-pin absolute maximum. 1k gives 5.0mA.",
+   "height": 4.0
+  },
+  {
+   "ref": "R6",
+   "part": "1k 1/4W - series in IN1 (P2)",
+   "cy": [
+    97.0,
+    3.0,
+    109.0,
+    7.0
+   ],
+   "pads": {
+    "1_P2": [
+     98.0,
+     5.0
+    ],
+    "2_IN1": [
+     108.16,
+     5.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "R7",
+   "part": "1k 1/4W - series in IN2 (P12)",
+   "cy": [
+    97.0,
+    9.0,
+    109.0,
+    13.0
+   ],
+   "pads": {
+    "1_P12": [
+     98.0,
+     11.0
+    ],
+    "2_IN2": [
+     108.16,
+     11.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "TP4",
+   "part": "TEST POINT - Q1 GATE (proves R3 works: 12V at boot, 0V when enabled)",
+   "cy": [
+    112.0,
+    3.0,
+    116.0,
+    7.0
+   ],
+   "pads": {
+    "1": [
+     114.0,
+     5.0
+    ]
+   },
+   "island": "DRIVER",
+   "note": "",
+   "height": 3.0
+  },
+  {
+   "ref": "J5",
+   "part": "KF301 5.08mm 3P - flying leads to the L298N power terminal",
+   "cy": [
+    2.4,
+    36.0,
+    19.8,
+    45.5
+   ],
+   "pads": {
+    "1_VMS": [
+     5.5,
+     40.5
+    ],
+    "2_PGND": [
+     10.58,
+     40.5
+    ],
+    "3_5V_L": [
+     15.66,
+     40.5
+    ]
+   },
+   "island": "L298N-IF",
+   "note": "Net order matches the module silkscreen: +12V, GND, +5V.",
+   "height": 10.0
+  },
+  {
+   "ref": "J7",
+   "part": "1x6 MALE header 2.54mm - L298N logic ribbon",
+   "cy": [
+    23.0,
+    37.5,
+    40.0,
+    43.5
+   ],
+   "pads": {
+    "1_ENA": [
+     25.0,
+     40.5
+    ],
+    "2_IN1": [
+     27.54,
+     40.5
+    ],
+    "3_IN2": [
+     30.08,
+     40.5
+    ],
+    "4_IN3": [
+     32.62,
+     40.5
+    ],
+    "5_IN4": [
+     35.16,
+     40.5
+    ],
+    "6_ENB": [
+     37.7,
+     40.5
+    ]
+   },
+   "island": "L298N-IF",
+   "note": "MALE both ends so an ordinary female-female Dupont ribbon fits. IN3/IN4 are tied to GND so bridge B stays quiet; ENB is left floating (grounding it would short the module's 5V plane if a student leaves the ENB shunt fitted).",
+   "height": 9.0
+  },
+  {
+   "ref": "J4",
+   "part": "KF301 5.08mm 2P - flying leads to L298N OUT1/OUT2",
+   "cy": [
+    2.4,
+    25.5,
+    14.6,
+    35.0
+   ],
+   "pads": {
+    "1_MOT_A": [
+     5.5,
+     30.25
+    ],
+    "2_MOT_B": [
+     10.58,
+     30.25
+    ]
+   },
+   "island": "L298N-IF",
+   "note": "Wire mouth faces SOUTH. Directly under J3 so the chopped motor pair runs 25mm, not 76mm, and never passes the logic ribbon. Same nets as J3 - swapping them is harmless.",
+   "height": 10.0
+  },
+  {
+   "ref": "H1",
+   "part": "L298N mount - ROUND DATUM 3.4mm NPTH",
+   "cy": [
+    3.4,
+    49.4,
+    8.4,
+    54.4
+   ],
+   "pads": {
+    "c": [
+     5.9,
+     51.9
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "Nylon M3 only: the module holes are live copper.",
+   "height": 0
+  },
+  {
+   "ref": "H2",
+   "part": "L298N mount - X-SLOT 3.4 x 8.4",
+   "cy": [
+    38.5,
+    49.4,
+    48.0,
+    54.4
+   ],
+   "pads": {
+    "c": [
+     42.9,
+     51.9
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "Centre 37.0 east of H1, +/-2.5mm of travel.",
+   "height": 0
+  },
+  {
+   "ref": "H3",
+   "part": "L298N mount - Y-SLOT 3.4 x 8.4",
+   "cy": [
+    3.4,
+    84.5,
+    8.4,
+    94.0
+   ],
+   "pads": {
+    "c": [
+     5.9,
+     88.9
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "",
+   "height": 0
+  },
+  {
+   "ref": "H4",
+   "part": "L298N mount - FREE HOLE 8.0mm NPTH",
+   "cy": [
+    37.9,
+    84.9,
+    47.9,
+    92.9
+   ],
+   "pads": {
+    "c": [
+     42.9,
+     88.9
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "Oversized so it never fights the other three.",
+   "height": 0
+  },
+  {
+   "ref": "CT1",
+   "part": "Cable-tie slot 3.5 x 1.5",
+   "cy": [
+    13.0,
+    48.2,
+    16.5,
+    49.7
+   ],
+   "pads": {
+    "c": [
+     14.75,
+     48.95
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "Cable ties are the primary retention; screws only locate.",
+   "height": 0
+  },
+  {
+   "ref": "CT2",
+   "part": "Cable-tie slot 3.5 x 1.5",
+   "cy": [
+    13.0,
+    95.0,
+    16.5,
+    96.5
+   ],
+   "pads": {
+    "c": [
+     14.75,
+     95.75
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "",
+   "height": 0
+  },
+  {
+   "ref": "CT3",
+   "part": "Cable-tie slot 3.5 x 1.5",
+   "cy": [
+    31.0,
+    48.2,
+    34.5,
+    49.7
+   ],
+   "pads": {
+    "c": [
+     32.75,
+     48.95
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "",
+   "height": 0
+  },
+  {
+   "ref": "CT4",
+   "part": "Cable-tie slot 3.5 x 1.5",
+   "cy": [
+    31.0,
+    95.0,
+    34.5,
+    96.5
+   ],
+   "pads": {
+    "c": [
+     32.75,
+     95.75
+    ]
+   },
+   "island": "L298N-BAY",
+   "note": "",
+   "height": 0
+  },
+  {
+   "ref": "J6A",
+   "part": "KF301 5.08mm 2P - flying leads to LM2596 IN+/IN-",
+   "cy": [
+    58.4,
+    36.0,
+    70.6,
+    45.5
+   ],
+   "pads": {
+    "1_+12V_FUSED": [
+     61.5,
+     40.5
+    ],
+    "2_PGND": [
+     66.58,
+     40.5
+    ]
+   },
+   "island": "LM2596-IF",
+   "note": "Fed PRE-e-stop, so pressing e-stop does not reboot the micro:bit.",
+   "height": 10.0
+  },
+  {
+   "ref": "J6B",
+   "part": "KF301 5.08mm 1P - flying lead from LM2596 OUT+ only",
+   "cy": [
+    73.4,
+    36.0,
+    80.5,
+    45.5
+   ],
+   "pads": {
+    "1_5V_RAW": [
+     76.5,
+     40.5
+    ]
+   },
+   "island": "LM2596-IF",
+   "note": "OUT- is deliberately NOT wired. The buck ties its own input and output grounds together internally, so a second lead would create a parallel PGND-LGND tie that defeats the star. The 5V return runs USB -> pour -> star -> J6A.2. Mouth NORTH.",
+   "height": 10.0
+  },
+  {
+   "ref": "TP5",
+   "part": "TEST POINT - 5V_RAW (trim the buck against TP0 HERE)",
+   "cy": [
+    88.0,
+    38.5,
+    92.0,
+    42.5
+   ],
+   "pads": {
+    "1": [
+     90.0,
+     40.5
+    ]
+   },
+   "island": "LM2596-IF",
+   "note": "Commissioning step 1 measures here while JP1 is still open.",
+   "height": 3.0
+  },
+  {
+   "ref": "JP1",
+   "part": "2-pin header + shunt - 5V ENABLE to the USB socket",
+   "cy": [
+    95.0,
+    36.5,
+    100.0,
+    42.5
+   ],
+   "pads": {
+    "1_5V_RAW": [
+     97.0,
+     38.0
+    ],
+    "2_5V_SW": [
+     97.0,
+     40.54
+    ]
+   },
+   "island": "LM2596-IF",
+   "note": "Leave the shunt OFF until TP5 reads 5.00V. A real interlock, not a label.",
+   "height": 9.0
+  },
+  {
+   "ref": "MH1",
+   "part": "LM2596 mount - SLOT 5.4 x 7.4 (diagonal pair A)",
+   "cy": [
+    60.3,
+    53.0,
+    65.7,
+    60.4
+   ],
+   "pads": {
+    "c": [
+     63.0,
+     56.7
+    ]
+   },
+   "island": "LM2596-BAY",
+   "note": "Copper relief 6.0mm dia. Nylon M3 + 5mm nylon spacer + dia-7 washer. Slot is 5.4 wide (not 3.4) so Family B, whose hole pitch is 17.92 not 16.00, also reaches.",
+   "height": 0
+  },
+  {
+   "ref": "MH2",
+   "part": "LM2596 mount - SLOT 5.4 x 7.4 (diagonal pair A)",
+   "cy": [
+    76.3,
+    83.0,
+    81.7,
+    90.4
+   ],
+   "pads": {
+    "c": [
+     79.0,
+     86.7
+    ]
+   },
+   "island": "LM2596-BAY",
+   "note": "Copper relief 6.0mm dia, same as MH1.",
+   "height": 0
+  },
+  {
+   "ref": "MH3",
+   "part": "LM2596 mount - SLOT 5.4 x 7.4 (diagonal pair B)",
+   "cy": [
+    60.3,
+    83.0,
+    65.7,
+    90.4
+   ],
+   "pads": {
+    "c": [
+     63.0,
+     86.7
+    ]
+   },
+   "island": "LM2596-BAY",
+   "note": "The module's two mounting holes are diagonally opposite, and the research never established WHICH diagonal. A 2-hole centrally-symmetric pattern is invariant under 180 deg rotation, so a mirror-handed module cannot be rescued by turning it round. MH3/MH4 are the other diagonal: whichever handedness arrives, two screws fit.",
+   "height": 0
+  },
+  {
+   "ref": "MH4",
+   "part": "LM2596 mount - SLOT 5.4 x 7.4 (diagonal pair B)",
+   "cy": [
+    76.3,
+    53.0,
+    81.7,
+    60.4
+   ],
+   "pads": {
+    "c": [
+     79.0,
+     56.7
+    ]
+   },
+   "island": "LM2596-BAY",
+   "note": "Pairs with MH3.",
+   "height": 0
+  },
+  {
+   "ref": "J8",
+   "part": "USB-A female through-hole - 5V to the IOBIT micro-USB port",
+   "cy": [
+    104.0,
+    46.0,
+    118.0,
+    58.0
+   ],
+   "pads": {
+    "1_VBUS": [
+     108.0,
+     50.0
+    ],
+    "2_Dm": [
+     110.0,
+     50.0
+    ],
+    "3_Dp": [
+     112.0,
+     50.0
+    ],
+    "4_LGND": [
+     114.0,
+     50.0
+    ],
+    "SH1": [
+     106.0,
+     47.5
+    ],
+    "SH2": [
+     116.0,
+     47.5
+    ]
+   },
+   "island": "EXT",
+   "note": "USB-A THT is 2.0mm pitch, not 7.0. D-/D+ get holes but no net; SH1/SH2 are the shell tabs and carry the mechanical load - without them the socket hangs on two 0.9mm signal pins. Take the exact pattern from the purchased socket drawing. The ONLY 5V exit on the board: no 5V reaches any pin header.",
+   "height": 12.0
+  },
+  {
+   "ref": "J9",
+   "part": "JST-XH 2.5mm 9-way - ALL micro:bit / IOBIT signals + 3V3 + GND",
+   "cy": [
+    92.0,
+    61.0,
+    117.0,
+    69.0
+   ],
+   "pads": {
+    "1_P1": [
+     94.5,
+     65.0
+    ],
+    "2_P2": [
+     97.0,
+     65.0
+    ],
+    "3_P12": [
+     99.5,
+     65.0
+    ],
+    "4_P13": [
+     102.0,
+     65.0
+    ],
+    "5_P15": [
+     104.5,
+     65.0
+    ],
+    "6_P8": [
+     107.0,
+     65.0
+    ],
+    "7_P16": [
+     109.5,
+     65.0
+    ],
+    "8_3V3": [
+     112.0,
+     65.0
+    ],
+    "9_LGND": [
+     114.5,
+     65.0
+    ]
+   },
+   "island": "EXT",
+   "note": "The ONLY XH on the board, so there is no second XH it could be swapped with. Odd pin count also blocks a 2/4/6-way housing from seating cleanly.",
+   "height": 9.0
+  },
+  {
+   "ref": "J10",
+   "part": "JST-PH 2.0mm 4-way - GM25-370 ENCODER (3.3V sensor domain)",
+   "cy": [
+    95.0,
+    73.0,
+    105.0,
+    78.5
+   ],
+   "pads": {
+    "1_3V3": [
+     97.0,
+     75.5
+    ],
+    "2_SGND": [
+     99.0,
+     75.5
+    ],
+    "3_HALL_A": [
+     101.0,
+     75.5
+    ],
+    "4_HALL_B": [
+     103.0,
+     75.5
+    ]
+   },
+   "island": "EXT",
+   "note": "The only 2.0mm pitch on the board - it cannot mate with the XH or the screws.",
+   "height": 7.0
+  },
+  {
+   "ref": "R8",
+   "part": "1k 1/4W - series in HALL_A",
+   "cy": [
+    95.0,
+    80.0,
+    107.0,
+    84.0
+   ],
+   "pads": {
+    "1_J10": [
+     96.0,
+     82.0
+    ],
+    "2_P8": [
+     106.16,
+     82.0
+    ]
+   },
+   "island": "EXT",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "R9",
+   "part": "1k 1/4W - series in HALL_B",
+   "cy": [
+    95.0,
+    85.0,
+    107.0,
+    89.0
+   ],
+   "pads": {
+    "1_J10": [
+     96.0,
+     87.0
+    ],
+    "2_P16": [
+     106.16,
+     87.0
+    ]
+   },
+   "island": "EXT",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "J11",
+   "part": "KF301 5.08mm 2P - HOME limit switch (wire the NC contact)",
+   "cy": [
+    95.0,
+    89.7,
+    107.2,
+    99.2
+   ],
+   "pads": {
+    "1_HOME": [
+     98.1,
+     95.0
+    ],
+    "2_SGND": [
+     103.18,
+     95.0
+    ]
+   },
+   "island": "EXT",
+   "note": "Wire mouth faces NORTH, body flush to the board edge. A KF301-2P body is 9.5mm deep, not 5.2 - the earlier courtyard understated it and hid an edge violation. NC contact = fail-safe on a broken wire.",
+   "height": 10.0
+  },
+  {
+   "ref": "R10",
+   "part": "10k 1/4W - HOME pull-up to 3V3_SENSE",
+   "cy": [
+    110.0,
+    81.0,
+    114.0,
+    93.0
+   ],
+   "pads": {
+    "1_HOME": [
+     112.0,
+     82.0
+    ],
+    "2_3V3": [
+     112.0,
+     92.16
+    ]
+   },
+   "island": "EXT",
+   "note": "",
+   "height": 4.0
+  },
+  {
+   "ref": "R11",
+   "part": "1k 1/4W - series in HOME (protects P15)",
+   "cy": [
+    115.0,
+    84.0,
+    119.0,
+    96.0
+   ],
+   "pads": {
+    "1_J11": [
+     117.0,
+     85.0
+    ],
+    "2_P15": [
+     117.0,
+     95.16
+    ]
+   },
+   "island": "EXT",
+   "note": "J11 is a 5.08 screw terminal identical to the 12V input, and HOME was the only micro:bit-facing net on the board with 0 ohm to the pin. With R11, 12V misapplied to J11 gives 8.1mA - inside abs max. Closed-switch level stays at 0.30-0.50V, well under the 0.99V VIL.",
+   "height": 4.0
+  }
+ ]
+}

@@ -4,3 +4,15 @@ __pycache__/
 venv/
 .DS_Store
 *.hex
+
+# LaTeX build artifacts (the .pdf outputs ARE committed)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv

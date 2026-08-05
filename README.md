@@ -81,12 +81,35 @@ python run.py                 # mock mode: fakes both micro:bits
 ## Project layout
 
 ```
-server/   FastAPI app, BLE manager, channel, protocol engine, PQC KDF
-web/      browser dashboard (vanilla JS + WebSocket)
-firmware/ MakeCode JavaScript for the Alice & Bob micro:bits
-docs/     architecture notes
-run.py    launcher (--ble for real hardware)
+server/          FastAPI app, BLE manager, channel, protocol engine, PQC KDF
+web/             browser dashboard (vanilla JS + WebSocket)
+firmware/        MakeCode JavaScript for the Alice & Bob micro:bits
+docs/            architecture notes + hardware manuals (PDF)
+hardware/        carrier-PCB generators, mechanical spec, reference photos
+3d_print_files/  printable STL parts for the optical bench
+run.py           launcher (--ble for real hardware)
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for the design and the
 wire protocol.
+
+## Hardware (v2 — physical optical bench)
+
+Beyond the simulated channel, there is a full hardware build: a motor-driven
+polarizer bench with laser and light sensor, and a per-station carrier PCB that
+powers a micro:bit, an L298N, and a GM25-370 gear motor.
+
+| Document | Contents |
+|---|---|
+| [`docs/carrier_pcb_manual.pdf`](docs/carrier_pcb_manual.pdf) | Carrier-board manual — board layout, BOM, assembly order, connectors, acceptance tests, placement table, netlist |
+| [`docs/power_schematic.pdf`](docs/power_schematic.pdf) | Full power schematic — high-side P-channel MOSFET switch, L298N + encoder, star-ground plan, thermal notes, fault table |
+| [`docs/power_design.md`](docs/power_design.md) | Power budget, distribution map, power-up/down sequence, pre-flight checks |
+| [`hardware/DESIGN_SPEC_QKD_v2.md`](hardware/DESIGN_SPEC_QKD_v2.md) | Mechanical spec — 18T:72T gearing, centre distance, print tolerances, photo-interrupter homing |
+| [`3d_print_files/README.md`](3d_print_files/README.md) | Which STLs to print, orientations, and quantities |
+
+The board layout and netlist are **generated and self-checked**, not hand-drawn —
+see [`hardware/README.md`](hardware/README.md). The manuals are Thai-language
+XeLaTeX; rebuilding them needs the **TH Sarabun New** font and two passes.
+
+> ⚠️ The bench uses a **laser diode module**. Never look into the beam, and keep
+> it at bench level and away from eyes when demonstrating.
